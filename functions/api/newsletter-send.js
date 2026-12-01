@@ -100,6 +100,12 @@ export async function onRequestPost(context) {
       // are customers rather than a separate list.
       query += " AND tier = 'webinar'";
       sendTier = "webinar";
+    } else if (tier === "downloads") {
+      // Gave their email to download a free resource on the Resources page.
+      // Like webinar buyers they are part of the general "all" audience too:
+      // the download form says they will hear about new resources.
+      query += " AND tier = 'downloads'";
+      sendTier = "downloads";
     } else if (tier === "donor") {
       query += " AND tier = 'donor'";
       sendTier = "donor";

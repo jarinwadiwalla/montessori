@@ -127,6 +127,21 @@ async function anLoad() {
 
   anRenderChart(data);
 
+  const signups = data.signups || [];
+  document.getElementById("an-signups-count").textContent = signups.length ? `(${signups.length})` : "";
+  document.getElementById("an-signups-body").innerHTML = signups.length
+    ? signups
+        .map(
+          (s) => `<tr>
+            <td>${new Date(s.downloadedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</td>
+            <td>${escapeHtml(s.firstName || "")}</td>
+            <td>${escapeHtml(s.email)}</td>
+            <td>${escapeHtml(anFileName(s.file))}</td>
+          </tr>`
+        )
+        .join("")
+    : anEmpty(4, "No download sign-ups yet in this period.");
+
   // Downloads, with where each one came from.
   const dlBody = document.getElementById("an-downloads-body");
   if (!data.downloads.length) {

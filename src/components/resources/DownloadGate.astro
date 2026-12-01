@@ -1,0 +1,261 @@
+---
+// Asks for a first name and email before a resource downloads, and adds the
+// person to the subscriber list (POST /api/resource-signup). Once someone has
+// signed up on this browser, later downloads open straight away.
+//
+// It is a soft gate: the PDF links stay ordinary links, so the file still
+// opens if JavaScript is off.
+---
+
+<dialog class="gate" id="download-gate" aria-labelledby="gate-heading">
+  <button type="button" class="gate-close" aria-label="Close" data-gate-close>&times;</button>
+
+  <div class="gate-step" data-step="form">
+    <p class="gate-eyebrow">Free download</p>
+    <h2 class="gate-heading" id="gate-heading">Where should we send updates?</h2>
+    <p class="gate-file" data-gate-title></p>
+
+    <form class="gate-form" novalidate>
+      <input type="text" name="firstName" placeholder="First name" required autocomplete="given-name" maxlength="100" class="gate-input" />
+      <input type="email" name="email" placeholder="Email address" required autocomplete="email" maxlength="200" class="gate-input" />
+      <!-- Left empty by people; bots fill every field. -->
+      <input type="text" name="website" tabindex="-1" autocomplete="off" class="gate-hp" aria-hidden="true" />
+      <button type="submit" class="gate-btn">Get the download</button>
+      <p class="gate-error" role="alert" hidden></p>
+    </form>
+
+    <p class="gate-note">By adding your email, you agree to receive future notices about available resources from Montessori for Adolescents. You can unsubscribe at any time.</p>
+  </div>
+
+  <div class="gate-step" data-step="done" hidden>
+    <p class="gate-eyebrow">Thank you</p>
+    <h2 class="gate-heading">Your download is ready</h2>
+    <p class="gate-file" data-gate-title></p>
+    <a class="gate-btn gate-btn-link" data-gate-link href="#" target="_blank" rel="noopener noreferrer">Open the download</a>
+  </div>
+</dialog>
+
+<script>
+  const STORAGE_KEY = 'mfa-resource-email';
+  const dialog = document.getElementById('download-gate') as HTMLDialogElement | null;
+
+  if (dialog && typeof dialog.showModal === 'function') {
+    const form = dialog.querySelector('.gate-form') as HTMLFormElement;
+    const btn = form.querySelector('.gate-btn') as HTMLButtonElement;
+    const errorEl = dialog.querySelector('.gate-error') as HTMLElement;
+    const formStep = dialog.querySelector('[data-step="form"]') as HTMLElement;
+    const doneStep = dialog.querySelector('[data-step="done"]') as HTMLElement;
+    const link = dialog.querySelector('[data-gate-link]') as HTMLAnchorElement;
+    let current = { url: '', title: '' };
+
+    const remembered = () => {
+      try { return localStorage.getItem(STORAGE_KEY); } catch { return null; }
+    };
+
+    // Someone who already signed up still gets each download recorded, so
+    // Guru can show what they took, but is not asked again.
+    const logRepeat = (email: string, url: string) => {
+      fetch('/api/resource-signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, file: url, repeat: true }),
+        keepalive: true,
+      }).catch(() => {});
+    };
+
+    document.querySelectorAll<HTMLAnchorElement>('a[data-gated]').forEach((a) => {
+      a.addEventListener('click', (e) => {
+        const url = a.getAttribute('href') || '';
+        const saved = remembered();
+        if (saved) {
+          logRepeat(saved, url);
+          return; // let the link open normally
+        }
+        e.preventDefault();
+        current = { url, title: a.dataset.title || '' };
+        dialog.querySelectorAll('[data-gate-title]').forEach((el) => (el.textContent = current.title));
+        formStep.hidden = false;
+        doneStep.hidden = true;
+        errorEl.hidden = true;
+        btn.disabled = false;
+        btn.textContent = 'Get the download';
+        dialog.showModal();
+        (form.querySelector('input[name="firstName"]') as HTMLInputElement).focus();
+      });
+    });
+
+    dialog.querySelector('[data-gate-close]')?.addEventListener('click', () => dialog.close());
+    // Clicking the dimmed backdrop closes it too.
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+    link.addEventListener('click', () => setTimeout(() => dialog.close(), 300));
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      const firstName = String(fd.get('firstName') || '').trim();
+      const email = String(fd.get('email') || '').trim();
+      const showError = (msg: string) => {
+        errorEl.textContent = msg;
+        errorEl.hidden = false;
+      };
+      if (!firstName) return showError('Please add your first name.');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showError('Please enter a valid email address.');
+
+      btn.disabled = true;
+      btn.textContent = 'One moment...';
+      errorEl.hidden = true;
+      try {
+        const res = await fetch('/api/resource-signup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ firstName, email, file: current.url, website: fd.get('website') || '' }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Something went wrong.');
+        try { localStorage.setItem(STORAGE_KEY, email.toLowerCase()); } catch {}
+        link.href = current.url;
+        formStep.hidden = true;
+        doneStep.hidden = false;
+        link.focus();
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = 'Get the download';
+        showError((err as Error).message || 'Something went wrong. Please try again.');
+      }
+    });
+  }
+</script>
+
+<style>
+  .gate {
+    /* The site's reset zeroes margins, which un-centers a modal dialog. */
+    margin: auto;
+    inset: 0;
+    max-height: calc(100vh - 2rem);
+    overflow: auto;
+    width: min(440px, calc(100vw - 2rem));
+    border: none;
+    border-radius: var(--radius-lg);
+    padding: var(--space-xl) var(--space-xl) var(--space-lg);
+    background: var(--color-white);
+    color: var(--color-text);
+    box-shadow: 0 24px 60px rgba(63, 38, 91, 0.25);
+    position: fixed;
+  }
+
+  .gate::backdrop {
+    background: rgba(40, 24, 58, 0.45);
+  }
+
+  .gate-close {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.8rem;
+    background: none;
+    border: none;
+    font-size: 1.6rem;
+    line-height: 1;
+    color: var(--color-text-light);
+    cursor: pointer;
+  }
+
+  .gate-eyebrow {
+    font-family: var(--font-body);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-purple-light);
+    margin: 0 0 var(--space-xs);
+  }
+
+  .gate-heading {
+    font-family: 'Georgia Pro', Georgia, 'Times New Roman', serif;
+    font-weight: 300;
+    font-size: 1.5rem;
+    color: var(--color-purple);
+    margin: 0 0 var(--space-xs);
+    line-height: 1.25;
+  }
+
+  .gate-file {
+    font-size: var(--text-sm);
+    color: var(--color-text-light);
+    margin: 0 0 var(--space-lg);
+  }
+
+  .gate-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+  }
+
+  .gate-input {
+    font-family: var(--font-body);
+    font-size: 1rem;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: #fff;
+    color: var(--color-text);
+  }
+
+  .gate-input:focus {
+    outline: 2px solid var(--color-lavender-dark);
+    border-color: var(--color-purple-light);
+  }
+
+  .gate-hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+
+  .gate-btn {
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.85rem 1rem;
+    margin-top: var(--space-xs);
+    border: none;
+    border-radius: var(--radius-md);
+    background: var(--color-purple);
+    color: #fff;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .gate-btn:hover:not(:disabled) {
+    background: var(--color-purple-light);
+  }
+
+  .gate-btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+
+  .gate-btn-link {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+  }
+
+  .gate-error {
+    font-size: var(--text-sm);
+    color: #a23b3b;
+    margin: 0;
+  }
+
+  .gate-note {
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: var(--color-text-light);
+    margin: var(--space-md) 0 0;
+  }
+</style>

@@ -209,6 +209,7 @@ const NL_TIER_LABELS = {
   collective: "Collective members",
   waitlist: "the Collective waitlist",
   webinar: "webinar buyers",
+  downloads: "people who signed up to download a resource",
   subscriber: "subscribers",
 };
 

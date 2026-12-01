@@ -19,6 +19,8 @@ export async function onRequestGet(context) {
     conditions.push("tier = 'donor'");
   } else if (filter === "webinar") {
     conditions.push("tier = 'webinar'");
+  } else if (filter === "downloads") {
+    conditions.push("tier = 'downloads'");
   } else if (filter === "active") {
     conditions.push("unsubscribed = 0");
   }

@@ -4,6 +4,7 @@ import ResourceCard from '../components/resources/ResourceCard.astro';
 import WebinarCard from '../components/webinars/WebinarCard.astro';
 import { getCollection } from 'astro:content';
 import NextSteps from '../components/shared/NextSteps.astro';
+import DownloadGate from '../components/resources/DownloadGate.astro';
 
 const resources = (await getCollection('resources'))
   .filter((r) => !r.data.hidden)
@@ -106,6 +107,7 @@ const formatEventDate = (date: Date) =>
             />
           ))}
         </div>
+        <DownloadGate />
       </section>
     )}
 

@@ -5,6 +5,7 @@
 
 import { requireAdminStrict } from "../lib/auth.js";
 import { dayFor, ensureAnalyticsTable } from "../lib/analytics.js";
+import { ensureResourceDownloadsTable } from "./resource-signup.js";
 
 const ALLOWED_DAYS = [7, 30, 90, 365];
 
@@ -23,6 +24,7 @@ export async function onRequestGet(context) {
 
   // Make sure the table exists, so a fresh deployment shows zeros, not an error.
   await ensureAnalyticsTable(db);
+  await ensureResourceDownloadsTable(db);
 
   const all = async (sql) => (await db.prepare(sql).bind(since).all()).results || [];
 
@@ -48,6 +50,18 @@ export async function onRequestGet(context) {
         db.prepare(`SELECT MIN(day) AS day FROM site_visits`).first(),
       ]);
 
+    // People who gave their email on the download form, newest first.
+    // downloadedAt is UTC; the cutoff is a day early so nothing near the
+    // edge of the range is dropped.
+    const { results: signups } = await db
+      .prepare(
+        `SELECT d.email, d.file, d.downloadedAt, s.firstName, s.tier
+         FROM resource_downloads d LEFT JOIN subscribers s ON s.email = d.email
+         WHERE d.downloadedAt >= ? ORDER BY d.downloadedAt DESC LIMIT 200`
+      )
+      .bind(new Date(Date.now() - days * 86400000).toISOString())
+      .all();
+
     const total = (k) => totals.find((t) => t.kind === k)?.count || 0;
 
     return Response.json({
@@ -61,6 +75,7 @@ export async function onRequestGet(context) {
       sources,
       download_sources: downloadSources,
       countries,
+      signups: signups || [],
     });
   }
 }

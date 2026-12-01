@@ -86,6 +86,15 @@
       <div class="an-chart" id="an-chart"><p class="empty-state">Loading...</p></div>
     </div>
 
+    <div class="card">
+      <h3>Download sign-ups <span class="an-sub" id="an-signups-count"></span></h3>
+      <p class="an-sub" style="margin:-6px 0 12px;">People who gave their email to download a resource. New sign-ups join the Downloads group in Subscribers.</p>
+      <div class="table-wrapper"><table>
+        <thead><tr><th>Date</th><th>Name</th><th>Email</th><th>Downloaded</th></tr></thead>
+        <tbody id="an-signups-body"><tr><td colspan="4" class="empty-state">Loading...</td></tr></tbody>
+      </table></div>
+    </div>
+
     <div class="an-grid">
       <div class="card">
         <h3>Downloads</h3>
@@ -360,6 +369,7 @@
             <option value="collective">Collective Members Only</option>
             <option value="waitlist">Collective Waitlist Only</option>
               <option value="webinar">Webinar Buyers Only</option>
+              <option value="downloads">Downloads Only</option>
           </select>
           <div style="display:flex;align-items:center;gap:6px;margin-top:4px;">
             <label style="font-size:12px;color:var(--gray-500);cursor:pointer;">
@@ -464,6 +474,7 @@
             <option value="founding">Founding Members</option>
             <option value="donor">Donors</option>
             <option value="webinar">Webinar buyers</option>
+            <option value="downloads">Downloads</option>
           </select>
           <button class="btn btn-secondary btn-sm" onclick="loadSubscribers()">Refresh</button>
         </div>
@@ -509,6 +520,7 @@
             <option value="collective">Collective</option>
             <option value="waitlist">Collective waitlist</option>
               <option value="webinar">Webinar</option>
+              <option value="downloads">Downloads</option>
           </select>
           <div style="font-size:12px;color:var(--gray-500);margin-top:6px;">
             This is the mailing-list label only. Collective membership itself
