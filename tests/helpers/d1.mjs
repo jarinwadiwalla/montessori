@@ -15,6 +15,7 @@ const SCHEMA_FILES = [
   "email-templates.sql",
   "payments.sql",
   "webinar-recordings.sql",
+  "analytics.sql",
 ];
 
 function statements(sql) {

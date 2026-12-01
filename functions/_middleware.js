@@ -1,3 +1,5 @@
+import { classifyVisit, recordVisit } from "./lib/analytics.js";
+
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
@@ -16,6 +18,7 @@ const CORS_HEADERS = {
 const CANONICAL_HOST = "montessoriforadolescents.com";
 
 export async function onRequest(context) {
+  const { env } = context;
   const url = new URL(context.request.url);
   // A CORS preflight does not follow redirects, so let OPTIONS through and
   // let the actual request be the thing that moves.
@@ -32,6 +35,15 @@ export async function onRequest(context) {
   const newResponse = new Response(response.body, response);
   for (const [key, value] of Object.entries(CORS_HEADERS)) {
     newResponse.headers.set(key, value);
+  }
+
+  // Count real visits and downloads for Guru's Analytics tab. Runs after
+  // the response is sent, and a failure here never affects the page.
+  if (env.SITE_DB) {
+    try {
+      const visit = classifyVisit(context.request, response);
+      if (visit) context.waitUntil(recordVisit(env.SITE_DB, visit).catch(() => {}));
+    } catch {}
   }
 
   // The test subdomain mirrors the whole site; keep every page of it out

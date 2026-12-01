@@ -75,6 +75,7 @@ function switchTab(sectionName) {
   if (section) section.classList.add("active");
 
   // Lazy load data
+  if (sectionName === "analytics") anLoad();
   if (sectionName === "blog") blogLoadDrafts();
   if (sectionName === "newsletter") { nlLoadTemplates(); nlLoadCampaigns(); nlLoadSubscriberCount(); nlLoadRetries(); nlLoadNewsletterDrafts(); nlRestoreAutosave(); }
   if (sectionName === "subscribers") loadSubscribers();

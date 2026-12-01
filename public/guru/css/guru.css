@@ -463,3 +463,17 @@ tr:hover td { background: var(--gray-50); }
   .comment-meta { flex-wrap: wrap; }
   .comment-meta .date { margin-left: 0; }
 }
+
+/* Analytics tab */
+.an-note { font-size: 13px; color: var(--gray-500); margin: 0; }
+.stat-card .value.an-value-sm { font-size: 22px; padding-top: 8px; }
+.an-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; }
+.an-grid .card { margin-bottom: 0; }
+.an-chart { display: flex; align-items: flex-end; gap: 3px; height: 180px; padding-top: 8px; }
+.an-bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 0; }
+.an-bar { width: 100%; max-width: 28px; background: var(--purple); border-radius: 3px 3px 0 0; min-height: 1px; opacity: .85; }
+.an-bar-col:hover .an-bar { opacity: 1; }
+.an-bar-label { font-size: 10px; color: var(--gray-400); margin-top: 4px; white-space: nowrap; height: 12px; }
+.an-meter { height: 6px; border-radius: 3px; background: #e4d2f8; margin-top: 4px; }
+.an-meter > span { display: block; height: 100%; border-radius: 3px; background: var(--purple); }
+.an-sub { font-size: 12px; color: var(--gray-500); }

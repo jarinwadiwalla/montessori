@@ -20,6 +20,7 @@
 <nav class="guru-nav">
   <ul class="nav-tabs">
     <li class="nav-tab active" data-section="dashboard">Dashboard</li>
+    <li class="nav-tab" data-section="analytics">Analytics</li>
     <li class="nav-tab" data-section="blog">Blog</li>
     <li class="nav-tab" data-section="newsletter">Newsletter</li>
     <li class="nav-tab" data-section="subscribers">Subscribers</li>
@@ -55,6 +56,65 @@
     <div class="card">
       <h3>Recent Campaigns</h3>
       <div id="dashboard-campaigns"><p class="empty-state">Loading...</p></div>
+    </div>
+  </div>
+
+  <!-- ANALYTICS -->
+  <div class="section" id="section-analytics">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:12px;flex-wrap:wrap;">
+      <p class="an-note" id="an-note">Real visitors only: bots, link previews and signed-in team members are left out.</p>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <select id="an-days" class="form-select" style="width:auto;" onchange="anLoad()">
+          <option value="7">Last 7 days</option>
+          <option value="30" selected>Last 30 days</option>
+          <option value="90">Last 90 days</option>
+          <option value="365">Last 12 months</option>
+        </select>
+        <button class="btn btn-secondary btn-sm" onclick="anLoad()">Refresh</button>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card"><div class="label">Page views</div><div class="value" id="an-stat-pages">--</div></div>
+      <div class="stat-card"><div class="label">Downloads</div><div class="value" id="an-stat-downloads">--</div></div>
+      <div class="stat-card"><div class="label">Top source</div><div class="value an-value-sm" id="an-stat-source">--</div></div>
+      <div class="stat-card"><div class="label">Countries</div><div class="value" id="an-stat-countries">--</div></div>
+    </div>
+
+    <div class="card">
+      <h3>Visits by day</h3>
+      <div class="an-chart" id="an-chart"><p class="empty-state">Loading...</p></div>
+    </div>
+
+    <div class="an-grid">
+      <div class="card">
+        <h3>Downloads</h3>
+        <div class="table-wrapper"><table>
+          <thead><tr><th>File</th><th>Downloads</th><th>Came from</th></tr></thead>
+          <tbody id="an-downloads-body"><tr><td colspan="3" class="empty-state">Loading...</td></tr></tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <h3>Where visitors came from</h3>
+        <div class="table-wrapper"><table>
+          <thead><tr><th>Source</th><th>Visits</th></tr></thead>
+          <tbody id="an-sources-body"><tr><td colspan="2" class="empty-state">Loading...</td></tr></tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <h3>Most visited pages</h3>
+        <div class="table-wrapper"><table>
+          <thead><tr><th>Page</th><th>Views</th></tr></thead>
+          <tbody id="an-pages-body"><tr><td colspan="2" class="empty-state">Loading...</td></tr></tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <h3>Countries</h3>
+        <div class="table-wrapper"><table>
+          <thead><tr><th>Country</th><th>Visits</th></tr></thead>
+          <tbody id="an-countries-body"><tr><td colspan="2" class="empty-state">Loading...</td></tr></tbody>
+        </table></div>
+      </div>
     </div>
   </div>
 
@@ -684,6 +744,7 @@
 <script src="/guru/js/guru-payments.js"></script>
 <script src="/guru/js/guru-collective.js"></script>
 <script src="/guru/js/guru-sysmail.js"></script>
+<script src="/guru/js/guru-analytics.js"></script>
 
 </body>
 </html>
