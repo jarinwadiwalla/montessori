@@ -11,8 +11,9 @@ const resources = (await getCollection('resources'))
   .sort((a, b) => b.data.publishDate.getTime() - a.data.publishDate.getTime());
 
 const sortedResources = [
-  ...resources.filter((r) => r.data.featured),
-  ...resources.filter((r) => !r.data.featured),
+  ...resources.filter((r) => r.data.isNew),
+  ...resources.filter((r) => !r.data.isNew && r.data.featured),
+  ...resources.filter((r) => !r.data.isNew && !r.data.featured),
 ];
 
 const webinars = (await getCollection('webinars'))
@@ -104,6 +105,7 @@ const formatEventDate = (date: Date) =>
               downloadUrl={resource.data.downloadUrl}
               publishDate={resource.data.publishDate}
               featured={resource.data.featured}
+              isNew={resource.data.isNew}
             />
           ))}
         </div>

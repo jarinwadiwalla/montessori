@@ -25,6 +25,8 @@ const resources = defineCollection({
     category: z.enum(['guide', 'worksheet', 'research', 'toolkit']),
     downloadUrl: z.string(),
     featured: z.boolean().default(false),
+    // Shown first, outlined in purple, with a "New Resource!" pill.
+    isNew: z.boolean().default(false),
     hidden: z.boolean().default(false),
     publishDate: z.coerce.date(),
   }),

@@ -4,6 +4,7 @@ description: "Ten practical steps families can take to protect their children on
 category: guide
 downloadUrl: "/downloads/family-guidelines-todays-digital-world.pdf"
 featured: false
+isNew: true
 publishDate: 2026-12-01
 ---
 

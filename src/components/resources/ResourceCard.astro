@@ -7,9 +7,10 @@ interface Props {
   publishDate: Date;
   buttonLabel?: string;
   featured?: boolean;
+  isNew?: boolean;
 }
 
-const { title, description, category, downloadUrl, publishDate, buttonLabel = 'Download', featured = false } = Astro.props;
+const { title, description, category, downloadUrl, publishDate, buttonLabel = 'Download', featured = false, isNew = false } = Astro.props;
 
 const categoryLabels: Record<string, string> = {
   guide: 'Guide',
@@ -21,9 +22,10 @@ const categoryLabels: Record<string, string> = {
 const isAvailable = downloadUrl.startsWith('http') || downloadUrl.startsWith('/');
 ---
 
-<article class={`resource-card ${featured ? 'resource-card--featured' : ''}`}>
+<article class={`resource-card ${featured ? 'resource-card--featured' : ''} ${isNew ? 'resource-card--new' : ''}`}>
   <div class="resource-top">
     <span class="resource-category">{categoryLabels[category] || category}</span>
+    {isNew && <span class="new-pill">New Resource!</span>}
   </div>
   <h3 class="resource-title">{title}</h3>
   <p class="resource-description">{description}</p>
@@ -67,6 +69,29 @@ const isAvailable = downloadUrl.startsWith('http') || downloadUrl.startsWith('/'
 
   .resource-top {
     margin-bottom: var(--space-md);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+  }
+
+  .resource-card--new {
+    border: 2px solid var(--color-purple);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 6px 24px rgba(63, 38, 91, 0.12);
+  }
+
+  .new-pill {
+    font-family: var(--font-body);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #fff;
+    background: var(--color-purple);
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
   }
 
   .resource-category {
