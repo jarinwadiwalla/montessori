@@ -1,0 +1,264 @@
+---
+// Where the Yes / No buttons in a meeting invite email land. One tap
+// confirms. Recording on the visit itself would let email security
+// scanners, which open every link, answer on a member's behalf.
+import PageLayout from '../../layouts/PageLayout.astro';
+---
+
+<PageLayout
+  title="RSVP"
+  description="Let us know if you can join the Collective meeting."
+  heroTitle="Will you join us?"
+  heroSubtitle="Montessori Adolescent Collective"
+  noindex
+>
+  <div class="container rsvp-wrap">
+    <p class="rsvp-status" id="status" role="status" aria-live="polite">Loading…</p>
+
+    <div class="rsvp-card" id="card" hidden>
+      <p class="rsvp-hello" id="hello"></p>
+      <h2 class="rsvp-title" id="event-title"></h2>
+      <p class="rsvp-when" id="event-when"></p>
+      <p class="rsvp-tz" id="event-tz"></p>
+
+      <p class="rsvp-current" id="current" hidden></p>
+
+      <div class="rsvp-buttons" id="buttons">
+        <button type="button" class="rsvp-btn" data-answer="yes">Yes, I'll be there</button>
+        <button type="button" class="rsvp-btn" data-answer="no">No, I can't make it</button>
+      </div>
+      <p class="rsvp-error" id="error" role="alert"></p>
+    </div>
+
+    <div class="rsvp-card" id="done-yes" hidden>
+      <h2 class="rsvp-title">Wonderful, see you there!</h2>
+      <p>You're on the list. A confirmation with a calendar invite is on its way to your inbox.</p>
+      <p class="rsvp-links"><a href="/collective/meetings/" class="rsvp-link-btn">See all meetings</a></p>
+      <p class="rsvp-change"><button type="button" class="rsvp-text-btn" data-reopen>Change my answer</button></p>
+    </div>
+
+    <div class="rsvp-card" id="done-no" hidden>
+      <h2 class="rsvp-title">Thank you for letting us know</h2>
+      <p>We'll miss you this time. Would you leave a little update in the Feed, so everyone can hear what you're working on?</p>
+      <p class="rsvp-links"><a href="/collective/portal/" class="rsvp-link-btn">Leave an update in the Feed</a></p>
+      <div class="rsvp-library">
+        <p>
+          While you're there, our resource library has over 50 documents to explore.
+          If you have something helpful, please add it to the library for one another.
+        </p>
+        <p><a href="/collective/resources/">Visit the resource library</a></p>
+      </div>
+      <p class="rsvp-change"><button type="button" class="rsvp-text-btn" data-reopen>Change my answer</button></p>
+    </div>
+  </div>
+</PageLayout>
+
+<script>
+  const $ = (id: string) => document.getElementById(id)!;
+  const params = new URLSearchParams(window.location.search);
+  const link = { e: params.get('e') || '', m: params.get('m') || '', t: params.get('t') || '' };
+  const asked = params.get('a') === 'no' ? 'no' : 'yes';
+
+  function show(which: 'card' | 'done-yes' | 'done-no') {
+    for (const id of ['card', 'done-yes', 'done-no']) $(id).hidden = id !== which;
+  }
+
+  // The button they pressed in the email is the big one; the other stays
+  // there in case they tapped the wrong one.
+  function highlight(answer: string) {
+    document.querySelectorAll<HTMLButtonElement>('.rsvp-btn').forEach((b) => {
+      b.classList.toggle('is-primary', b.dataset.answer === answer);
+    });
+  }
+
+  async function load() {
+    if (!link.e || !link.m || !link.t) {
+      $('status').textContent = "This RSVP link is incomplete. Please use the buttons in the email, or answer on the Meetings page.";
+      return;
+    }
+    const res = await fetch(`/api/community/rsvp-link?${new URLSearchParams(link)}`);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      $('status').textContent = data.error || 'Something went wrong. Please try again.';
+      return;
+    }
+
+    $('status').hidden = true;
+    $('hello').textContent = data.first_name ? `Hello ${data.first_name}, will you join us for` : 'Will you join us for';
+    $('event-title').textContent = data.event.title;
+    $('event-when').textContent = data.event.when;
+    $('event-tz').textContent = data.event.timezone_note;
+
+    if (data.event.cancelled || data.event.past) {
+      $('buttons').hidden = true;
+      $('error').textContent = data.event.cancelled
+        ? 'This meeting has been cancelled.'
+        : 'This meeting has already happened.';
+      show('card');
+      return;
+    }
+
+    if (data.answer) {
+      $('current').hidden = false;
+      $('current').textContent = data.answer === 'yes'
+        ? "You've already said yes. Tap below to confirm or change it."
+        : "You've already said you can't make it. Tap below to confirm or change it.";
+    }
+    highlight(asked);
+    show('card');
+  }
+
+  async function answer(a: string, btn: HTMLButtonElement) {
+    $('error').textContent = '';
+    document.querySelectorAll<HTMLButtonElement>('.rsvp-btn').forEach((b) => (b.disabled = true));
+    const original = btn.textContent;
+    btn.textContent = 'Saving…';
+    try {
+      const res = await fetch('/api/community/rsvp-link', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...link, a }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        $('error').textContent = data.error || "That didn't save. Please try again.";
+        return;
+      }
+      show(a === 'yes' ? 'done-yes' : 'done-no');
+    } catch {
+      $('error').textContent = 'Could not reach the server. Please try again.';
+    } finally {
+      btn.textContent = original;
+      document.querySelectorAll<HTMLButtonElement>('.rsvp-btn').forEach((b) => (b.disabled = false));
+    }
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('.rsvp-btn').forEach((b) => {
+    b.addEventListener('click', () => answer(b.dataset.answer!, b));
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-reopen]').forEach((b) => {
+    b.addEventListener('click', () => {
+      $('current').hidden = true;
+      show('card');
+    });
+  });
+
+  load();
+</script>
+
+<style>
+  .rsvp-wrap {
+    max-width: 520px;
+    text-align: center;
+  }
+
+  .rsvp-status {
+    color: var(--color-text);
+    line-height: var(--leading-relaxed);
+  }
+
+  .rsvp-card {
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-xl) var(--space-lg);
+    color: var(--color-text);
+    line-height: var(--leading-relaxed);
+  }
+
+  .rsvp-hello {
+    margin: 0 0 var(--space-xs);
+    color: var(--color-text-light);
+  }
+
+  .rsvp-title {
+    margin: 0 0 var(--space-sm);
+    color: var(--color-earth-dark);
+  }
+
+  .rsvp-when {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  .rsvp-tz {
+    margin: var(--space-xs) 0 0;
+    color: var(--color-text-light);
+    font-size: var(--text-sm);
+  }
+
+  .rsvp-current {
+    margin: var(--space-lg) 0 0;
+    padding: var(--space-sm) var(--space-md);
+    background: var(--color-cream);
+    border-radius: var(--radius-lg);
+    font-size: var(--text-sm);
+  }
+
+  .rsvp-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    margin-top: var(--space-xl);
+  }
+
+  .rsvp-btn {
+    padding: 0.9rem 1.5rem;
+    border-radius: 999px;
+    border: 2px solid var(--color-earth-dark);
+    background: var(--color-white);
+    color: var(--color-earth-dark);
+    font-family: inherit;
+    font-size: var(--text-base);
+    cursor: pointer;
+  }
+
+  .rsvp-btn.is-primary {
+    background: var(--color-earth-dark);
+    color: var(--color-white);
+  }
+
+  .rsvp-btn:disabled { opacity: 0.6; }
+
+  .rsvp-error {
+    margin: var(--space-md) 0 0;
+    color: var(--color-terracotta-dark);
+  }
+
+  .rsvp-links { margin: var(--space-lg) 0 0; }
+
+  .rsvp-link-btn {
+    display: inline-block;
+    background: var(--color-earth-dark);
+    color: var(--color-white);
+    padding: 0.85rem 1.6rem;
+    border-radius: 999px;
+    text-decoration: none;
+  }
+
+  .rsvp-library {
+    margin-top: var(--space-xl);
+    padding: var(--space-md);
+    background: var(--color-cream);
+    border-left: 4px solid var(--color-terracotta);
+    border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+    text-align: left;
+    font-size: var(--text-sm);
+  }
+
+  .rsvp-library p { margin: 0 0 var(--space-xs); }
+  .rsvp-library p:last-child { margin: 0; }
+  .rsvp-library a { color: var(--color-terracotta-dark); }
+
+  .rsvp-change { margin: var(--space-lg) 0 0; }
+
+  .rsvp-text-btn {
+    background: none;
+    border: none;
+    color: var(--color-text-light);
+    text-decoration: underline;
+    font-family: inherit;
+    font-size: var(--text-sm);
+    cursor: pointer;
+  }
+</style>

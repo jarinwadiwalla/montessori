@@ -1,6 +1,6 @@
 // GET /api/community/admin-event-rsvps?event_id=<id>
 //
-// Who has RSVP'd to an event, with their email addresses, so a joining
+// Who has answered Yes (and No) for an event, with their email addresses, so a joining
 // link can be sent out. Admin-only: members' emails are never exposed to
 // other members anywhere else in the Collective, and this is the one
 // place they leave the database.
@@ -41,6 +41,24 @@ export async function onRequestGet(context) {
 
   const going = results || [];
 
+  // "No, I can't make it" answers. Read separately and forgivingly, so the
+  // list of who is coming still loads if that table is not there yet.
+  let declined = [];
+  try {
+    const { results: no } = await env.SITE_DB.prepare(
+      `SELECT m.name, m.email, d.created_at
+       FROM community_event_declines d
+       JOIN community_members m ON m.id = d.member_id
+       WHERE d.event_id = ? AND m.status = 'active'
+       ORDER BY d.created_at ASC`
+    )
+      .bind(eventId)
+      .all();
+    declined = no || [];
+  } catch {
+    declined = [];
+  }
+
   return Response.json({
     event: {
       id: event.id,
@@ -56,6 +74,12 @@ export async function onRequestGet(context) {
       email: r.email,
       country: r.country || "",
       rsvped_at: r.created_at,
+    })),
+    declined_count: declined.length,
+    declined: declined.map((r) => ({
+      name: r.name || "Member",
+      email: r.email,
+      answered_at: r.created_at,
     })),
     // Ready to paste straight into the Bcc field of an email.
     emails: going.map((r) => r.email).join(", "),

@@ -1,4 +1,5 @@
 import { requireAdmin } from "../lib/auth.js";
+import { fillRsvpTags } from "../lib/event-rsvp.js";
 
 const SEND_BATCH_SIZE = 10;
 const SEND_BATCH_DELAY_MS = 1000;
@@ -124,6 +125,10 @@ export async function onRequestPost(context) {
           const token = await hmacToken(r.email, env.UNSUBSCRIBE_SECRET);
           unsubUrl += `&token=${token}`;
         }
+        // Meeting invites: each recipient's own signed Yes / No links.
+        personalizedHtml = await fillRsvpTags(env, personalizedHtml, r.email);
+        personalizedText = await fillRsvpTags(env, personalizedText, r.email);
+
         personalizedHtml = personalizedHtml.replace(/\{\{unsubscribeUrl\}\}/g, unsubUrl);
         personalizedText = personalizedText.replace(/\{\{unsubscribeUrl\}\}/g, unsubUrl);
 

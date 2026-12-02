@@ -2,6 +2,27 @@
 
 ## [Unreleased]
 
+### Added (meeting invites with Yes / No RSVP)
+- **Draft invite email** button on each meeting in Guru → Collective. It
+  opens the Newsletter tab with an invite addressed to Collective Members
+  Only: meeting details, personal **Yes** and **No** buttons, an invitation
+  to post an update in the Feed if they can't come, and a reminder about the
+  resource library with a link to it.
+- The buttons are `{{rsvpYesUrl:<event id>}}` / `{{rsvpNoUrl:<event id>}}`,
+  filled per member at send time (and on retries) with a signed link. No
+  email address goes in the link. Non-members and test addresses get the
+  Meetings page instead.
+- `/collective/rsvp/`: the page those buttons open. One tap confirms (a bare
+  visit records nothing, so email scanners cannot answer for anyone). Yes
+  sends the usual confirmation with calendar invite; No invites them to leave
+  an update in the Feed and mentions the resource library.
+- Every answer, from the email or the portal's own RSVP button, emails
+  `ADMIN_EMAIL` with running totals. Guru's RSVPs list now shows who can't
+  make it as well as who is coming.
+- New table `community_event_declines` (`schema/event-declines.sql`,
+  additive). Taking back an RSVP in the portal now counts as a No.
+- Tests: `tests/event-rsvp.test.mjs`.
+
 ### Changed
 - **Links in messages are clickable.** Web addresses (starting http://,
   https:// or www.) open in a new tab. Everything else stays plain text
