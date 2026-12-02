@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 ### Changed
+- **Links in messages are clickable.** Web addresses (starting http://,
+  https:// or www.) open in a new tab. Everything else stays plain text
+  (`src/lib/linkify.js`).
 - **Every member can start a private message from Messages**, not only
   admins: the "Send a private message to" list now shows for everyone
   (the Message button on each member card still works too).

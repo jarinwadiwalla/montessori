@@ -167,3 +167,22 @@ test("sign-in returns members to where they were headed, and only inside the Col
   rememberNext(storage, "/collective/messages/", 0);
   assert.equal(takeNext(storage, 25 * 3600 * 1000), "", "stale after a day");
 });
+
+test("links in messages: web addresses become links, nothing else does", async () => {
+  const { linkPieces } = await import("../src/lib/linkify.js");
+  const links = (t) => linkPieces(t).filter((p) => p.href).map((p) => p.href);
+
+  assert.deepEqual(
+    linkPieces("See https://example.org/page?a=1. Thanks!"),
+    [{ text: "See " }, { text: "https://example.org/page?a=1", href: "https://example.org/page?a=1" }, { text: ". Thanks!" }]
+  );
+  assert.deepEqual(links("try www.example.org, it helps"), ["https://www.example.org"]);
+  assert.deepEqual(links("(see http://a.example/x)"), ["http://a.example/x"]);
+  assert.deepEqual(links("https://en.wikipedia.org/wiki/Erdkinder_(school)"), ["https://en.wikipedia.org/wiki/Erdkinder_(school)"]);
+  assert.deepEqual(links("javascript:alert(1) and data:text/html,hi"), []);
+  assert.deepEqual(links("<a href=x>https://ok.example</a>"), ["https://ok.example"]);
+  assert.deepEqual(links("just https:// on its own"), []);
+  // Every character of the message survives, in order.
+  const msg = "Two: https://a.example and www.b.example! Done.";
+  assert.equal(linkPieces(msg).map((p) => p.text).join(""), msg);
+});

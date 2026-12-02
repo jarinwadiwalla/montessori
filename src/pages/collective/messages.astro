@@ -89,6 +89,7 @@ import PortalNav from '../../components/collective/PortalNav.astro';
 
 <script>
   import { loginUrlFor } from '../../lib/collective-next.js';
+  import { linkPieces } from '../../lib/linkify.js';
 
   const $ = (id: string) => document.getElementById(id)!;
 
@@ -232,13 +233,31 @@ import PortalNav from '../../components/collective/PortalNav.astro';
     for (const m of messages) {
       const row = el('div', `bubble-row ${m.mine ? 'is-mine' : ''}`);
       const bubble = el('div', 'bubble');
-      // textContent, so a message can never inject markup.
-      bubble.appendChild(el('p', 'bubble-body', m.body));
+      bubble.appendChild(messageBody(m.body));
       bubble.appendChild(el('span', 'bubble-time', timeAgo(m.created_at)));
       row.appendChild(bubble);
       body.appendChild(row);
     }
     body.scrollTop = body.scrollHeight;
+  }
+
+  // Text nodes and <a> elements only, never innerHTML, so a message can
+  // never inject markup. Web addresses become links that open in a new tab.
+  function messageBody(text: string) {
+    const p = el('p', 'bubble-body');
+    for (const piece of linkPieces(text)) {
+      if (!piece.href) {
+        p.appendChild(document.createTextNode(piece.text));
+        continue;
+      }
+      const a = document.createElement('a');
+      a.href = piece.href;
+      a.textContent = piece.text;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer nofollow';
+      p.appendChild(a);
+    }
+    return p;
   }
 
   // --- boot ----------------------------------------------------
@@ -630,6 +649,14 @@ import PortalNav from '../../components/collective/PortalNav.astro';
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
+
+  .msg-layout :global(.bubble-body a){
+    color: var(--color-terracotta-dark);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .msg-layout :global(.bubble-row.is-mine .bubble-body a){ color: var(--color-white); }
 
   .msg-layout :global(.bubble-time){
     font-size: 11px;
