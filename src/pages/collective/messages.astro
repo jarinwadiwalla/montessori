@@ -23,7 +23,7 @@ import PortalNav from '../../components/collective/PortalNav.astro';
       <div class="msg-layout">
         <!-- Conversation list -->
         <aside class="msg-list" id="conv-pane">
-          <!-- Admins only: start a private message with any member. -->
+          <!-- Start a private message with any member. -->
           <form class="msg-new" id="new-msg" hidden>
             <label for="new-msg-member">Send a private message to</label>
             <div class="msg-new-row">
@@ -277,7 +277,7 @@ import PortalNav from '../../components/collective/PortalNav.astro';
     $('mute-btn').addEventListener('click', toggleMute);
     $('report-btn').addEventListener('click', report);
 
-    if (me.member.role === 'admin') setUpNewMessage();
+    setUpNewMessage();
 
     await loadConversations();
 
@@ -296,7 +296,7 @@ import PortalNav from '../../components/collective/PortalNav.astro';
     }
   }
 
-  // Admins: pick any member and write to them privately.
+  // Pick any member and write to them privately.
   async function setUpNewMessage() {
     const form = $('new-msg') as HTMLFormElement;
     const select = $('new-msg-member') as HTMLSelectElement;

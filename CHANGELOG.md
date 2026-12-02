@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Changed
+- **Every member can start a private message from Messages**, not only
+  admins: the "Send a private message to" list now shows for everyone
+  (the Message button on each member card still works too).
+
 ### Added
 - **Private messages from Jarin to one member.** On Messages, an admin now
   sees "Send a private message to" with a list of every member: choose one,
