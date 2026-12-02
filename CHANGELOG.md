@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Changed
+- The meeting invite email now opens with the Collective logo (the
+  chocolate and terracotta version already used on the site) instead of a
+  small text heading.
+- Guru's Newsletter auto-save remembers the audience as well as the draft,
+  and the send confirmation warns if an email with meeting RSVP buttons is
+  going to anyone other than Collective Members Only.
+
 ### Added (meeting invites with Yes / No RSVP)
 - **Draft invite email** button on each meeting in Guru → Collective. It
   opens the Newsletter tab with an invite addressed to Collective Members

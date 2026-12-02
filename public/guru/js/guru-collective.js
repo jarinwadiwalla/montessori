@@ -324,7 +324,7 @@ function colInviteHtml(e) {
 <html><body style="margin:0;padding:0;background:#F5EFE8;">
 <table width="100%" cellpadding="0" cellspacing="0" style="background:#F5EFE8;"><tr><td align="center" style="padding:32px 16px;">
 <table width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:12px;"><tr><td style="padding:36px 32px;font-family:Georgia,'Times New Roman',serif;font-size:17px;line-height:1.6;color:#3E312A;">
-${p("Montessori Adolescent Collective", "font-size:13px;letter-spacing:0.08em;text-transform:uppercase;color:#b87440;")}
+<p style="margin:0 0 28px;text-align:center;"><img src="${site}/images/collective/logo-chocolate.png" width="300" height="52" alt="The Montessori Adolescent Collective" style="display:inline-block;width:300px;max-width:100%;height:auto;border:0;"></p>
 ${p("Dear friends,")}
 ${p("Our next Collective meeting is coming up, and we would love to see you there.")}
 <table width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 24px;"><tr><td style="background:#EEE4DB;border-left:4px solid #D0905B;border-radius:0 8px 8px 0;padding:18px 22px;">

@@ -12,7 +12,10 @@ function nlAutoSave() {
     const body = nlGetHtml();
     if (!subject && !body) return;
     try {
-      localStorage.setItem(NL_AUTOSAVE_KEY, JSON.stringify({ subject, body, savedAt: new Date().toISOString() }));
+      // The audience is saved too: a meeting invite restored after a reload
+      // must not quietly fall back to "All Subscribers".
+      const audience = document.getElementById("nl-audience").value;
+      localStorage.setItem(NL_AUTOSAVE_KEY, JSON.stringify({ subject, body, audience, savedAt: new Date().toISOString() }));
     } catch {}
     const el = document.getElementById("nl-autosave-status");
     if (el) el.textContent = `Auto-saved at ${new Date().toLocaleTimeString()}`;
@@ -32,6 +35,7 @@ function nlRestoreAutosave() {
     const saved = JSON.parse(raw);
     if (!saved.subject && !saved.body) return;
     document.getElementById("nl-subject").value = saved.subject || "";
+    if (saved.audience) document.getElementById("nl-audience").value = saved.audience;
     if (nlIsFullDocument(saved.body)) {
       // A full email document loses its wrapper if it goes through the visual
       // editor, so restore it as HTML and leave the visual editor empty.
@@ -238,7 +242,13 @@ async function nlSendToAudience() {
   const count = countData ? countData.generalCount : "all";
   const tierLabel = nlAudienceLabel(tier, countData, count);
 
-  openModal("Send Newsletter", `Send "${subject}" to ${tierLabel}?${isAnnouncement ? " (announcement mode)" : ""} This cannot be undone.`, async () => {
+  // Meeting RSVP buttons only work for Collective members; anyone else gets
+  // the Meetings page, which they can't open. Say so before sending.
+  const rsvpWarning = /\{\{\s*rsvp(Yes|No)Url:/.test(htmlBody) && tier !== "collective"
+    ? " WARNING: this email has meeting RSVP buttons, but the audience is not Collective Members Only."
+    : "";
+
+  openModal("Send Newsletter", `Send "${subject}" to ${tierLabel}?${isAnnouncement ? " (announcement mode)" : ""}${rsvpWarning} This cannot be undone.`, async () => {
     const data = await apiFetch("/api/newsletter-send", {
       method: "POST",
       body: JSON.stringify({ subject, htmlBody, tier, isAnnouncement }),
@@ -254,6 +264,7 @@ async function nlSendToAudience() {
 function nlUpdateAudienceInfo() {
   // Could update count display based on audience
   nlLoadSubscriberCount();
+  nlAutoSave();
 }
 
 // ── Subscriber count ──
