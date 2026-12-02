@@ -358,6 +358,8 @@ function colDraftInvite(eventId) {
   const fill = () => {
     switchTab("newsletter");
     // After switchTab, which restores any auto-saved draft.
+    // One saved draft per meeting: drafting again updates it, not a copy.
+    nlSetCurrentDraft(`nldraft-invite-${e.id}`, `Invite: ${e.title}, ${colInviteWhen(e).short}`);
     document.getElementById("nl-subject").value = `Will you join us? ${e.title}, ${colInviteWhen(e).short}`;
     document.getElementById("nl-visual-editor").innerHTML = "";
     nlSetMode("html");
@@ -365,8 +367,8 @@ function colDraftInvite(eventId) {
     const audience = document.getElementById("nl-audience");
     audience.value = "collective";
     nlUpdateAudienceInfo();
-    if (typeof nlAutoSave === "function") nlAutoSave();
-    showToast("Invite drafted for Collective Members Only. Send yourself a test first.", "success");
+    nlSaveNow().then(() => nlLoadNewsletterDrafts());
+    showToast("Invite drafted for Collective Members Only and saved to your drafts. Send yourself a test first.", "success");
   };
 
   let saved = null;
@@ -374,7 +376,7 @@ function colDraftInvite(eventId) {
   if (saved && (saved.subject || saved.body)) {
     openModal(
       "Replace the draft in Newsletter?",
-      "There is already a draft in the Newsletter tab. Drafting this invite will replace it. Save it as a draft or template first if you want to keep it.",
+      "There is already an email open in the Newsletter tab. If it is a saved draft it stays in your Drafts list; otherwise save it first. Drafting this invite replaces what is on screen (and this meeting's saved invite, if you drafted one before).",
       fill
     );
   } else {

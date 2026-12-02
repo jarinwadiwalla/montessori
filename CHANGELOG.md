@@ -3,6 +3,18 @@
 ## [Unreleased]
 
 ### Changed
+- **Newsletter drafts save in place.** Save Draft names a draft the first
+  time; after that the same draft is updated (no more copies), and every
+  change auto-saves into it as you type. Opening a saved draft carries on
+  editing that draft, even after a reload. Clear starts a new email and
+  leaves the old draft in the list. Templates are never changed by typing.
+  Each meeting's Draft invite email is one saved draft
+  (`nldraft-invite-<event id>`), updated rather than duplicated.
+- **Guru loads its newest code right after a deploy.** Cloudflare lets
+  browsers keep plain files for 4 hours; the build now adds a fingerprint
+  of each Guru script and stylesheet to its link
+  (`scripts/version-guru-assets.mjs`, run as an Astro integration), so a
+  changed file gets a new address.
 - The meeting invite email now opens with the Collective logo (the
   chocolate and terracotta version already used on the site) instead of a
   small text heading.

@@ -4,22 +4,57 @@ var _nlMode = "visual";
 var _nlAutoSaveTimer = null;
 const NL_AUTOSAVE_KEY = "montessori-nl-autosave";
 
+// The named draft being edited, if any. While one is open, every change is
+// saved into that same draft on the server: one draft per email, never a
+// pile of copies. Empty until the first "Save Draft" names it.
+var _nlDraftId = "";
+var _nlDraftName = "";
+
+function nlSetCurrentDraft(id, name) {
+  _nlDraftId = id || "";
+  _nlDraftName = name || "";
+}
+
+function nlStatus(text) {
+  const el = document.getElementById("nl-autosave-status");
+  if (el) el.textContent = text;
+}
+
 // ── Auto-save ──
+// Always to this browser; also to the open named draft on the server.
 function nlAutoSave() {
   clearTimeout(_nlAutoSaveTimer);
-  _nlAutoSaveTimer = setTimeout(() => {
-    const subject = document.getElementById("nl-subject").value;
-    const body = nlGetHtml();
-    if (!subject && !body) return;
-    try {
-      // The audience is saved too: a meeting invite restored after a reload
-      // must not quietly fall back to "All Subscribers".
-      const audience = document.getElementById("nl-audience").value;
-      localStorage.setItem(NL_AUTOSAVE_KEY, JSON.stringify({ subject, body, audience, savedAt: new Date().toISOString() }));
-    } catch {}
-    const el = document.getElementById("nl-autosave-status");
-    if (el) el.textContent = `Auto-saved at ${new Date().toLocaleTimeString()}`;
-  }, 2000);
+  _nlAutoSaveTimer = setTimeout(nlSaveNow, 2000);
+}
+
+async function nlSaveNow() {
+  clearTimeout(_nlAutoSaveTimer);
+  const subject = document.getElementById("nl-subject").value;
+  const body = nlGetHtml();
+  if (!subject && !body) return false;
+  try {
+    // The audience is saved too: a meeting invite restored after a reload
+    // must not quietly fall back to "All Subscribers".
+    const audience = document.getElementById("nl-audience").value;
+    localStorage.setItem(NL_AUTOSAVE_KEY, JSON.stringify({
+      subject, body, audience, draftId: _nlDraftId, draftName: _nlDraftName, savedAt: new Date().toISOString(),
+    }));
+  } catch {}
+
+  if (!_nlDraftId) {
+    nlStatus(`Auto-saved in this browser at ${new Date().toLocaleTimeString()}. Click Save Draft to keep it in your drafts.`);
+    return true;
+  }
+  const data = await apiFetch("/api/newsletter-templates", {
+    method: "POST",
+    body: JSON.stringify({ id: _nlDraftId, name: `[Draft] ${_nlDraftName}`, subject, body }),
+  });
+  if (data) {
+    nlStatus(`Saved to draft "${_nlDraftName}" at ${new Date().toLocaleTimeString()}`);
+    return true;
+  }
+  nlStatus("Could not save to your drafts just now. Your work is still auto-saved in this browser.");
+  return false;
 }
 
 // The contenteditable visual editor drops <!DOCTYPE>, <html>, <head> and <body>,
@@ -36,6 +71,7 @@ function nlRestoreAutosave() {
     if (!saved.subject && !saved.body) return;
     document.getElementById("nl-subject").value = saved.subject || "";
     if (saved.audience) document.getElementById("nl-audience").value = saved.audience;
+    nlSetCurrentDraft(saved.draftId, saved.draftName);
     if (nlIsFullDocument(saved.body)) {
       // A full email document loses its wrapper if it goes through the visual
       // editor, so restore it as HTML and leave the visual editor empty.
@@ -46,8 +82,9 @@ function nlRestoreAutosave() {
       document.getElementById("nl-html-editor").value = saved.body || "";
       document.getElementById("nl-visual-editor").innerHTML = saved.body || "";
     }
-    const el = document.getElementById("nl-autosave-status");
-    if (el) el.textContent = `Restored auto-save from ${new Date(saved.savedAt).toLocaleString()}`;
+    nlStatus(_nlDraftId
+      ? `Editing draft "${_nlDraftName}". Changes save automatically.`
+      : `Restored auto-save from ${new Date(saved.savedAt).toLocaleString()}`);
   } catch {}
 }
 
@@ -57,28 +94,28 @@ function nlClearCompose() {
   document.getElementById("nl-visual-editor").innerHTML = "";
   document.getElementById("nl-html-editor").value = "";
   try { localStorage.removeItem(NL_AUTOSAVE_KEY); } catch {}
-  const el = document.getElementById("nl-autosave-status");
-  if (el) el.textContent = "";
+  // Clearing starts a new email. The draft that was open stays in Drafts.
+  nlSetCurrentDraft("", "");
+  nlStatus("");
 }
 
 // ── Named drafts (D1) ──
+// The first Save Draft asks for a name; after that the same draft is
+// updated in place (and auto-saved as you type), never copied.
 async function nlSaveDraft() {
   const subject = document.getElementById("nl-subject").value.trim();
   const body = nlGetHtml();
   if (!subject && !body) { showToast("Nothing to save", "error"); return; }
 
-  const name = prompt("Name this draft:", subject || "Untitled draft");
-  if (!name) return;
-
-  const id = "nldraft-" + Date.now();
-  const now = new Date().toISOString();
-  const data = await apiFetch("/api/newsletter-templates", {
-    method: "POST",
-    body: JSON.stringify({ id, name: `[Draft] ${name}`, subject, body }),
-  });
-  if (data) {
-    showToast("Draft saved!", "success");
+  if (!_nlDraftId) {
+    const name = prompt("Name this draft:", subject || "Untitled draft");
+    if (!name) return;
+    nlSetCurrentDraft("nldraft-" + Date.now(), name.trim());
+  }
+  if (await nlSaveNow()) {
+    showToast(`Draft "${_nlDraftName}" saved`, "success");
     nlLoadTemplates();
+    nlLoadNewsletterDrafts();
   }
 }
 
@@ -306,7 +343,25 @@ async function nlLoadTemplate() {
     document.getElementById("nl-visual-editor").innerHTML = "";
     nlSetMode("html");
     document.getElementById("nl-html-editor").value = tpl.body || "";
-    showToast(`Loaded template: ${tpl.name}`, "info");
+    // Opening a draft means editing that draft. Opening a template starts a
+    // new email from it, so the template itself is never changed by typing.
+    if (tpl.id.startsWith("nldraft-")) {
+      nlSetCurrentDraft(tpl.id, tpl.name.replace(/^\[Draft\]\s*/, ""));
+      nlStatus(`Editing draft "${_nlDraftName}". Changes save automatically.`);
+      showToast(`Opened draft: ${_nlDraftName}`, "info");
+    } else {
+      nlSetCurrentDraft("", "");
+      nlStatus("");
+      showToast(`Loaded template: ${tpl.name}`, "info");
+    }
+    // Remember which draft is open, in case the page is reloaded.
+    try {
+      const audience = document.getElementById("nl-audience").value;
+      localStorage.setItem(NL_AUTOSAVE_KEY, JSON.stringify({
+        subject: tpl.subject || "", body: tpl.body || "", audience,
+        draftId: _nlDraftId, draftName: _nlDraftName, savedAt: new Date().toISOString(),
+      }));
+    } catch {}
   }
 }
 

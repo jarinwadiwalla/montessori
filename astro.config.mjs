@@ -1,10 +1,13 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import guruAssetVersions from './scripts/version-guru-assets.mjs';
 
 export default defineConfig({
   site: 'https://montessoriforadolescents.com',
   output: 'static',
   integrations: [
+    // Fresh Guru code right after every deploy (see the file for why).
+    guruAssetVersions(),
     sitemap({
       // Keep purchase-confirmation, paid-recording, and members-only pages
       // out of search results.
