@@ -48,6 +48,13 @@ import PageLayout from '../../layouts/PageLayout.astro';
 </PageLayout>
 
 <script>
+  import { rememberNext, takeNext } from '../../lib/collective-next.js';
+
+  // Where to go after signing in, when a page sent them here (for example
+  // the link in a "you have a new message" email). Stored as well, because
+  // the emailed sign-in link opens in a new tab.
+  const next = rememberNext(localStorage, new URLSearchParams(window.location.search).get('next') || '');
+
   const form = document.getElementById('login-form') as HTMLFormElement;
   const emailInput = document.getElementById('email') as HTMLInputElement;
   const passwordInput = document.getElementById('password') as HTMLInputElement;
@@ -82,8 +89,11 @@ import PageLayout from '../../layouts/PageLayout.astro';
       const data = await res.json();
 
       if (res.ok) {
+        if (next) takeNext(localStorage);
         window.location.href = data.needsGuidelines
           ? '/collective/guidelines/'
+          : next
+            ? next
           : data.needsProfile
             ? '/collective/portal/?welcome=1'
             // Returning member: the board is the point of this place, so

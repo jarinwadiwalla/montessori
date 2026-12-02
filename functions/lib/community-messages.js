@@ -95,3 +95,29 @@ export async function unreadCount(env, memberId) {
     return 0;
   }
 }
+
+const SITE = "https://montessoriforadolescents.com";
+
+/**
+ * Where the notification email's button goes: straight to the thread.
+ * If they are signed out, the messages page sends them to sign in and
+ * brings them back here afterwards (see src/collective-next.js).
+ */
+export function conversationLink(conversationId, site = SITE) {
+  return `${site}/collective/messages/?conversation=${encodeURIComponent(conversationId)}`;
+}
+
+/**
+ * Should this new message send the recipient an email?
+ *
+ * A message from the team (an admin, i.e. Jarin) always does: it is rare,
+ * and the member should not miss it. Between members, only a new
+ * conversation, or one where the recipient had read everything so far,
+ * emails, so a back-and-forth does not email every line.
+ *
+ * `conversation` is the row as it was before this message was added.
+ */
+export function shouldEmailRecipient({ sender, conversation, recipientId, isFirst }) {
+  if (sender?.role === "admin") return true;
+  return !!isFirst || !isUnread(conversation, recipientId);
+}

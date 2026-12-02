@@ -23,6 +23,8 @@ import {
   isUnread,
   otherId,
   sideOf,
+  conversationLink,
+  shouldEmailRecipient,
 } from "../../lib/community-messages.js";
 import { getTemplate, renderTemplate, greetingName } from "../../lib/email-templates.js";
 
@@ -210,10 +212,13 @@ export async function onRequestPost(context) {
     .bind(now, member.id, body.slice(0, 140), now, conversation.id)
     .run();
 
-  // Email only when a thread is new, or when they've read everything so far.
-  // A back-and-forth conversation should not email on every line.
-  if (isFirst || !isUnread(conversation, recipient.id)) {
-    context.waitUntil(notify(context, member, recipient, body));
+  // Email when a thread is new, or when they've read everything so far, so
+  // a back-and-forth does not email every line. A message from the team
+  // (an admin) always emails. See shouldEmailRecipient.
+  if (shouldEmailRecipient({ sender: member, conversation, recipientId: recipient.id, isFirst })) {
+    const sent = notify(context, member, recipient, body, conversation.id);
+    if (context.waitUntil) context.waitUntil(sent);
+    else await sent;
   }
 
   return Response.json({ ok: true, conversation_id: conversation.id });
@@ -274,7 +279,7 @@ async function membersByIds(env, ids) {
   return map;
 }
 
-async function notify(context, sender, recipient, body) {
+async function notify(context, sender, recipient, body, conversationId) {
   const { env } = context;
   if (!env.RESEND_API_KEY) return;
 
@@ -284,7 +289,7 @@ async function notify(context, sender, recipient, body) {
       greeting_name: greetingName(recipient.name),
       sender_name: sender.name || "A member",
       excerpt: body.slice(0, 200),
-      link: `${SITE}/collective/messages/`,
+      link: conversationLink(conversationId, SITE),
       site: SITE,
     });
 

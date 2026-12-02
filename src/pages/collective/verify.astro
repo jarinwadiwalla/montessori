@@ -20,6 +20,8 @@ import PageLayout from '../../layouts/PageLayout.astro';
 </PageLayout>
 
 <script>
+  import { takeNext } from '../../lib/collective-next.js';
+
   const status = document.getElementById('status') as HTMLParagraphElement;
   const actions = document.getElementById('actions') as HTMLParagraphElement;
 
@@ -44,9 +46,13 @@ import PageLayout from '../../layouts/PageLayout.astro';
         // Clear the token from the address bar before leaving the page.
         window.history.replaceState({}, '', '/collective/verify/');
         status.textContent = 'Signed in. Taking you to the Collective…';
-        // Guidelines first, then profile, then the board.
+        // Guidelines first, then wherever they were headed when they asked
+        // for the link (e.g. a message), then profile, then the board.
+        const next = takeNext(localStorage);
         window.location.href = data.needsGuidelines
           ? '/collective/guidelines/'
+          : next
+            ? next
           : data.needsProfile
             ? '/collective/portal/?welcome=1'
             // Returning member: the board is the point of this place, so

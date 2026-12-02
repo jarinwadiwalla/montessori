@@ -1,5 +1,24 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- **Private messages from Jarin to one member.** On Messages, an admin now
+  sees "Send a private message to" with a list of every member: choose one,
+  press Write, and the conversation opens. It uses the existing direct
+  messages, so the member reads and replies in the same place, and mutes
+  are still respected.
+- **Every message from an admin emails the member**, one email per message
+  (between members, the old rule stays: only a new conversation, or one
+  they had already caught up on). The email's button now opens that exact
+  conversation instead of the Messages page.
+- **Signing in takes you back where you were headed.** A signed-out member
+  who follows the email's button is sent to sign in, and lands on the
+  conversation afterwards, whether they use their password or an emailed
+  sign-in link (`src/lib/collective-next.js`; only Collective pages are
+  accepted as a destination).
+- Tests: `tests/messages.test.mjs`.
+
 ## [1.6.0] - 2026-10-04
 
 ### Fixed

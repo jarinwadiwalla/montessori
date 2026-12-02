@@ -95,7 +95,7 @@ export const EMAIL_TEMPLATES = {
   "member-new-message": {
     label: "Collective: new direct message",
     description:
-      "Sent when a member receives a direct message. Only sent for a new conversation, or when they had already read everything before it. A back-and-forth doesn't email every line.",
+      "Sent when a member receives a direct message. A message from an admin (Jarin) always sends one. Between members, only for a new conversation, or when they had already read everything before it, so a back-and-forth doesn't email every line. The button opens that conversation.",
     vars: ["greeting_name", "sender_name", "excerpt", "link", "site"],
     subject: "{{sender_name}} sent you a message",
     html: `${WRAP_OPEN}
