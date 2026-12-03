@@ -8,4 +8,4 @@ isNew: true
 publishDate: 2026-12-01
 ---
 
-A two-page guide by Jarin Wadiwalla for parents and caregivers raising children and teens in a world of smartphones, social media, and online pornography, with links to trusted tools and resources for each step.
+A three-page guide by Jarin Wadiwalla for parents and caregivers raising children and teens in a world of smartphones, social media, and online pornography, with links to trusted tools and resources for each step, and sources at the end.
