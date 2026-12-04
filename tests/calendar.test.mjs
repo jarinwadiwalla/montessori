@@ -8,6 +8,8 @@ import {
   toBase64,
   inviteForEmail,
   calendarText,
+  callEvent,
+  inviteForCall,
 } from "../functions/lib/calendar.js";
 
 const gathering = {
@@ -130,4 +132,100 @@ test("the email invite has a Google link in the body and the .ics attached", () 
   const decoded = Buffer.from(attachments[0].content, "base64").toString("utf8");
   assert.match(decoded, /^BEGIN:VCALENDAR\r\n/);
   assert.match(decoded.replace(/\r\n /g, ""), /Join: https:\/\/meet\.google\.com\/abc-defg-hij/);
+});
+
+// ---- the introductory call -------------------------------------------
+
+const booking = {
+  slotIso: "2027-01-15T17:00:00.000Z",
+  name: "Alice Nakamura",
+  email: "alice@example.org",
+  phone: "+1 555 0147",
+  note: "We open a middle school next autumn; I want to talk about the land.",
+  visitorTz: "America/Los_Angeles",
+  slotVisitor: "Friday, 15 January 2027 at 9:00 AM (America/Los_Angeles)",
+  about: "School Consulting",
+  meetLink: "https://meet.google.com/qrs-tuvw-xyz",
+};
+
+const unfold = (ics) => ics.replace(/\r\n /g, "");
+
+test("a booked call is half an hour, ending when it should", () => {
+  const { start, end } = callEvent(booking, "host");
+  assert.equal(start.toISOString(), "2027-01-15T17:00:00.000Z");
+  assert.equal(end.toISOString(), "2027-01-15T17:30:00.000Z");
+});
+
+test("both sides get the same meeting: one UID, from the slot alone", () => {
+  assert.equal(
+    callEvent(booking, "host").uid,
+    callEvent(booking, "visitor").uid
+  );
+  assert.equal(callEvent(booking, "host").uid, "call-20270115T170000Z");
+});
+
+test("Jarin's entry says who booked and what they wrote", () => {
+  const { summary, description } = callEvent(booking, "host");
+  assert.equal(summary, "School Consulting call: Alice Nakamura");
+  assert.match(description, /Booked by: Alice Nakamura/);
+  assert.match(description, /Email: alice@example\.org/);
+  assert.match(description, /Phone: \+1 555 0147/);
+  assert.match(description, /Their timezone: America\/Los_Angeles/);
+  assert.match(description, /want to talk about the land/);
+});
+
+test("the visitor's entry carries none of their own details back to them", () => {
+  const { summary, description } = callEvent(booking, "visitor");
+  assert.equal(summary, "School Consulting call with Montessori for Adolescents");
+  assert.ok(!description.includes("alice@example.org"), "no email address");
+  assert.ok(!description.includes("555 0147"), "no phone number");
+  assert.ok(!description.includes("land"), "not their own note read back");
+  assert.match(description, /reply to your confirmation email/);
+});
+
+test("with no Meet link set, the call still lands on the calendar", () => {
+  const { location, url, description } = callEvent({ ...booking, meetLink: "" }, "visitor");
+  assert.equal(location, "Google Meet");
+  assert.equal(url, "https://montessoriforadolescents.com/");
+  assert.match(description, /link will be emailed before the call/);
+});
+
+test("a booking whose time cannot be read gets no invite, and no throw", () => {
+  assert.equal(callEvent({ ...booking, slotIso: "whenever" }, "host"), null);
+  const { calendarBlock, attachments } = inviteForCall({ slotIso: "" }, "visitor");
+  assert.equal(calendarBlock, "");
+  assert.equal(attachments, undefined);
+});
+
+test("the call invite is a well-formed single event with both reminders", () => {
+  const { attachments } = inviteForCall(booking, "visitor");
+  assert.equal(attachments.length, 1);
+  assert.equal(attachments[0].filename, "school-consulting-call-2027-01-15.ics");
+  const ics = Buffer.from(attachments[0].content, "base64").toString("utf8");
+  assert.match(ics, /^BEGIN:VCALENDAR\r\n/);
+  assert.match(ics, /END:VCALENDAR\r\n$/);
+  assert.equal(ics.match(/BEGIN:VEVENT/g).length, 1);
+  assert.match(ics, /PRODID:-\/\/Montessori for Adolescents\/\/Calls\/\/EN/);
+  assert.match(ics, /DTSTART:20270115T170000Z/);
+  assert.match(ics, /DTEND:20270115T173000Z/);
+  assert.match(ics, /METHOD:PUBLISH/, "never REQUEST: no RSVP to an unread address");
+  assert.deepEqual(ics.match(/TRIGGER:[^\r\n]+/g), ["TRIGGER:-P1D", "TRIGGER:-PT1H"]);
+  for (const line of ics.split("\r\n")) {
+    assert.ok(Buffer.byteLength(line, "utf8") <= 75, `line too long: ${line}`);
+  }
+});
+
+test("a visitor's invite never carries Jarin's own address", () => {
+  const { attachments, calendarBlock } = inviteForCall(booking, "visitor");
+  const ics = unfold(Buffer.from(attachments[0].content, "base64").toString("utf8"));
+  assert.ok(!/jarin/i.test(ics), "no personal address in the file");
+  assert.ok(!/jarin/i.test(calendarBlock), "nor in the Google link");
+});
+
+test("the booking email's calendar line is earth, not Collective purple", () => {
+  const { calendarBlock } = inviteForCall(booking, "host");
+  assert.match(calendarBlock, /href="https:\/\/calendar\.google\.com\/calendar\/render\?[^"]+"/);
+  assert.ok(!/href="[^"]*[<>]/.test(calendarBlock), "link is attribute-safe");
+  assert.match(calendarBlock, /#96552B/);
+  assert.ok(!calendarBlock.includes("#3f265b"), "purple belongs to the Collective");
 });

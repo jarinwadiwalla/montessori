@@ -8,6 +8,8 @@
 // first and writing after: two people clicking the same time within a second
 // of each other would both pass a check, and only one can have the call.
 
+import { inviteForCall } from "../lib/calendar.js";
+
 const FROM = "Montessori for Adolescents <newsletter@montessoriforadolescents.com>";
 const HOST_EMAIL = "jarin.wadiwalla@gmail.com";
 const CALL_MINUTES = 30;
@@ -102,12 +104,36 @@ export async function onRequestPost(context) {
     return Response.json({ ok: true, emailed: false });
   }
 
-  const send = (payload) =>
+  // The same booked call, in the words each side should read. Both carry an
+  // .ics for Apple Calendar and Outlook, and a Google Calendar link for the
+  // body, with reminders a day before and an hour before. Without them a
+  // call booked eight weeks out lives only in an email nobody reopens.
+  const booking = {
+    slotIso: when.toISOString(),
+    minutes: CALL_MINUTES,
+    name, email, phone, note, visitorTz, slotVisitor, about, meetLink,
+  };
+  const hostInvite = inviteForCall(booking, "host");
+  const visitorInvite = inviteForCall(booking, "visitor");
+
+  const send = (payload, attachments) =>
     fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
+      body: JSON.stringify(attachments ? { ...payload, attachments } : payload),
     });
+
+  // The invite is a nicety; the confirmation is the point. If Resend will
+  // not take the attachment, send the email without it rather than not at
+  // all. The Google Calendar link in the body still works.
+  const sendWithInvite = async (payload, invite) => {
+    let res = await send(payload, invite.attachments);
+    if (!res.ok && invite.attachments) {
+      console.error("book-call: refused with the invite attached", res.status);
+      res = await send(payload);
+    }
+    return res;
+  };
 
   const shell = (inner) => `
     <div style="font-family:Georgia,serif;max-width:560px;color:#4A3F35;line-height:1.7;">
@@ -128,7 +154,7 @@ export async function onRequestPost(context) {
     ${note ? `<p style="background:#EEE4DB;border-left:3px solid #D0905B;padding:12px 16px;">${esc(note)}</p>` : ""}`;
 
   const results = await Promise.allSettled([
-    send({
+    sendWithInvite({
       from: FROM,
       to: [HOST_EMAIL],
       reply_to: email,
@@ -137,9 +163,9 @@ export async function onRequestPost(context) {
         <p style="font-size:14px;color:#6E5D50;">
           ${meetLink ? `On Google Meet: <a href="${esc(meetLink)}">${esc(meetLink)}</a>` : "No Google Meet link is configured yet, so send one to them."}
           <br>Reply to this email to reach ${esc(name)}.
-        </p>`),
-    }),
-    send({
+        </p>${hostInvite.calendarBlock}`),
+    }, hostInvite),
+    sendWithInvite({
       from: FROM,
       to: [email],
       reply_to: HOST_EMAIL,
@@ -161,9 +187,10 @@ export async function onRequestPost(context) {
         <p style="font-size:14px;color:#6E5D50;">Or paste this into your browser:<br>
           <a href="${esc(meetLink)}" style="color:#96552B;word-break:break-all;">${esc(meetLink)}</a></p>`
         : `<p>I will email you the Google Meet link before we speak.</p>`}
+        ${visitorInvite.calendarBlock}
         <p>If you need to move it or cancel, simply reply to this email.</p>
         <p>Looking forward to speaking,<br>Jarin</p>`),
-    }),
+    }, visitorInvite),
   ]);
 
   const emailed = results.every((r) => r.status === "fulfilled" && r.value.ok);
