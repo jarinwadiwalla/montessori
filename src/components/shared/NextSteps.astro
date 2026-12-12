@@ -19,7 +19,7 @@ interface Props {
   tone?: 'chocolate' | 'terracotta' | 'cream';
 }
 
-const { title = 'Where to next', items, tone = 'chocolate' } = Astro.props;
+const { title = 'Where to next', items, tone = 'terracotta' } = Astro.props;
 ---
 
 <section class:list={['next', `next--${tone}`]}>
@@ -58,7 +58,7 @@ const { title = 'Where to next', items, tone = 'chocolate' } = Astro.props;
 
   .next-title {
     font-family: var(--font-heading);
-    font-size: var(--text-3xl);
+    font-size: clamp(2rem, 3.4vw, 3rem);
     text-align: center;
     margin: 0;
   }

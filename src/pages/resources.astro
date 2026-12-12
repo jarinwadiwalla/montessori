@@ -55,7 +55,7 @@ const formatEventDate = (date: Date) =>
 
     {upcomingWebinars.length > 0 && (
       <section class="webinars-section">
-        <p class="section-eyebrow section-eyebrow--webinars">Upcoming Live Webinars</p>
+        <h2 class="section-title">Upcoming Live Webinars</h2>
         <div class="webinars-grid">
           {upcomingWebinars.map((webinar) => (
             <WebinarCard
@@ -75,7 +75,7 @@ const formatEventDate = (date: Date) =>
 
     {pastWebinars.length > 0 && (
       <section class="webinars-section">
-        <p class="section-eyebrow section-eyebrow--webinars">Past Webinars: Watch the Recording</p>
+        <h2 class="section-title">Past Webinars: Watch the Recording</h2>
         <div class="webinars-grid">
           {pastWebinars.map((webinar) => (
             <WebinarCard
@@ -95,7 +95,7 @@ const formatEventDate = (date: Date) =>
 
     {sortedResources.length > 0 && (
       <section class="downloads-section">
-        <p class="section-eyebrow">Downloadable Resources</p>
+        <h2 class="section-title">Downloadable Resources</h2>
         <div class="resources-grid">
           {sortedResources.map((resource) => (
             <ResourceCard
@@ -116,7 +116,6 @@ const formatEventDate = (date: Date) =>
   </div>
 
   <NextSteps
-    tone="chocolate"
     title="Where to next"
     items={[
       { label: 'The Collective', href: '/collective/', blurb: 'Share resources with other guides.' },
@@ -130,37 +129,6 @@ const formatEventDate = (date: Date) =>
 <style>
   .resources-wrap {
     padding-block: var(--space-3xl);
-  }
-
-  .section-eyebrow {
-    font-family: var(--font-body);
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: rgba(208, 144, 91, 0.85);
-    margin-bottom: var(--space-xl);
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .section-eyebrow::before {
-    content: '';
-    display: inline-block;
-    width: 24px;
-    height: 0.5px;
-    background: #d0905b;
-    flex-shrink: 0;
-  }
-
-  .section-eyebrow--webinars {
-    color: var(--color-purple);
-    font-size: 12px;
-  }
-
-  .section-eyebrow--webinars::before {
-    background: var(--color-purple);
   }
 
   /* Webinars */

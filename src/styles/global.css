@@ -4,7 +4,7 @@
 
 :root {
   /* Colors — warm earth tones */
-  --color-cream: #eee4db;
+  --color-cream: #f6efe8;
   --color-cream-dark: #e0d4c8;
   --color-terracotta: #d0905b;
   --color-terracotta-light: #dfa87c;
@@ -15,10 +15,12 @@
   --color-earth: #5C4A3A;
   --color-earth-light: #7D6B5D;
   --color-earth-dark: #3E312A;
-  --color-purple: #3f265b;
-  --color-purple-light: #5a3d7a;
+  /* Clay is too pale for small text or links on cream (about 2.5:1). This
+     darker shade of the same hue is 5:1 or better. */
+  --color-clay-deep: #96552b;
+  /* The occasional accent, always with chocolate text. The site has no
+     purple any more. */
   --color-lavender: #e4d2f8;
-  --color-lavender-dark: #d4b8f0;
   --color-gold: #C4A94D;
   --color-white: #FFFFFF;
   --color-text: #4A3F35;
@@ -117,20 +119,25 @@ img {
 }
 
 a {
-  color: var(--color-terracotta);
+  color: var(--color-clay-deep);
   text-decoration: none;
   transition: color var(--transition-fast);
 }
 
 a:hover {
-  color: var(--color-terracotta-dark);
+  color: var(--color-earth-dark);
 }
 
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-heading);
-  color: var(--color-earth);
+  color: var(--color-earth-dark);
   line-height: var(--leading-tight);
   font-weight: 600;
+}
+
+h1, h2 {
+  font-weight: 400;
+  letter-spacing: -0.02em;
 }
 
 h1 { font-size: var(--text-5xl); }
@@ -193,6 +200,18 @@ button {
 
 .text-center {
   text-align: center;
+}
+
+
+/* The heading that opens a section, at the homepage's scale. */
+.section-title {
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 3.4vw, 3rem);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  color: var(--color-earth-dark);
+  margin-bottom: var(--space-xl);
 }
 
 

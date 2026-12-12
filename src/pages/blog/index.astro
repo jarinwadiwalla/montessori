@@ -23,7 +23,7 @@ const [featured, ...rest] = posts;
 
     {featured && (
       <section class="featured-post">
-        <p class="section-eyebrow">Latest</p>
+        <h2 class="section-title">Latest</h2>
         <BlogCard
           title={featured.data.title}
           description={featured.data.description}
@@ -37,7 +37,7 @@ const [featured, ...rest] = posts;
 
     {rest.length > 0 && (
       <section class="posts-section">
-        <p class="section-eyebrow">More Posts</p>
+        <h2 class="section-title">More Posts</h2>
         <div class="blog-grid">
           {rest.map((post) => (
             <BlogCard
@@ -55,7 +55,6 @@ const [featured, ...rest] = posts;
   </div>
 
   <NextSteps
-    tone="terracotta"
     title="Where to next"
     items={[
       { label: 'Resources', href: '/resources/', blurb: 'Webinars and downloadable guides.' },
@@ -69,28 +68,6 @@ const [featured, ...rest] = posts;
 <style>
   .blog-wrap {
     padding-block: var(--space-3xl);
-  }
-
-  .section-eyebrow {
-    font-family: var(--font-body);
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: rgba(208, 144, 91, 0.85);
-    margin-bottom: var(--space-lg);
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .section-eyebrow::before {
-    content: '';
-    display: inline-block;
-    width: 24px;
-    height: 0.5px;
-    background: #d0905b;
-    flex-shrink: 0;
   }
 
   .featured-post {

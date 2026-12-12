@@ -1,4 +1,7 @@
 ---
+// The banner at the top of a page, in the homepage's pattern: chocolate words
+// on solid clay with the photo beside them, so nothing is laid over a face.
+// Without a photo it becomes a shorter clay band with the mark behind it.
 interface Props {
   title: string;
   subtitle?: string;
@@ -14,204 +17,156 @@ interface Props {
 const {
   title,
   subtitle,
-  eyebrow = 'Montessori for Adolescents',
+  eyebrow,
   ctaLabel,
   ctaHref = '#content',
-  image = '/images/banner-lavender.jpg',
+  image,
   imagePosition = 'center',
   logo,
   logoAlt,
 } = Astro.props;
+
+// Titles run from "Resources" to a full sentence, so the long ones step down.
+// Keep "Under-Resourced" and the like on one line.
+const words = title.split(' ');
+const size = title.length > 44 ? 'long' : title.length > 24 ? 'medium' : 'short';
 ---
 
-<section class="page-hero">
-  <div class="hero-bg" style={`background-image: url('${image}'); background-position: ${imagePosition};`}></div>
-  <div class="hero-overlay"></div>
-
-  <div class="container hero-inner">
+<section class:list={['page-hero', { 'page-hero--photo': image }]}>
+  <div class="hero-text">
     {eyebrow && <p class="hero-eyebrow">{eyebrow}</p>}
     {logo ? (
       <>
         <img class="hero-logo" src={logo} alt={logoAlt || title} />
-        <h1 class="visually-hidden">{title}</h1>
+        <h1 class="sr-only">{title}</h1>
       </>
     ) : (
-      <h1 class="page-hero-title">{title}</h1>
+      <h1 class:list={['page-hero-title', `page-hero-title--${size}`]}>{words.map((w, i) => (<>{i > 0 && ' '}{w.includes('-') ? <span class="nowrap">{w}</span> : w}</>))}</h1>
     )}
     {subtitle && <p class="page-hero-subtitle">{subtitle}</p>}
     {ctaLabel && <a href={ctaHref} class="hero-cta">{ctaLabel}</a>}
   </div>
-
-  <div class="hero-rule-bottom"></div>
+  {image ? (
+    <img
+      class="hero-photo"
+      src={image}
+      alt=""
+      style={`object-position: ${imagePosition}`}
+      fetchpriority="high"
+    />
+  ) : (
+    <img class="hero-mark" src="/images/logo-chocolate.png" alt="" aria-hidden="true" />
+  )}
 </section>
 
 <style>
   .page-hero {
     position: relative;
     overflow: hidden;
-    min-height: 320px;
+    background: var(--color-terracotta);
+    color: var(--color-earth-dark);
+  }
+
+  .page-hero--photo {
+    display: grid;
+    grid-template-columns: 57fr 43fr;
+    min-height: 460px;
+  }
+
+  .hero-text {
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
+    align-items: flex-start;
+    justify-content: center;
+    padding: var(--space-3xl) var(--space-2xl) var(--space-3xl)
+      max(var(--space-lg), calc((100vw - var(--max-width-wide)) / 2 + var(--space-lg)));
   }
 
-  /* Background image with slow zoom */
-  .hero-bg {
-    position: absolute;
-    inset: -8%;
-    background-size: cover;
-    background-position: center;
-    z-index: 0;
-    animation: heroZoom 12s ease-out forwards;
-    will-change: transform;
-  }
-
-  @keyframes heroZoom {
-    from { transform: scale(1); }
-    to   { transform: scale(1.07); }
-  }
-
-  /* Diagonal dark overlay — heavier bottom-left, fades toward top-right */
-  .hero-overlay {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      135deg,
-      rgba(25, 12, 40, 0.88) 0%,
-      rgba(25, 12, 40, 0.55) 55%,
-      rgba(25, 12, 40, 0.2) 100%
-    );
-    z-index: 1;
-  }
-
-  .hero-inner {
-    position: relative;
-    z-index: 2;
-    padding-top: var(--space-4xl);
-    padding-bottom: var(--space-2xl);
-    animation: fadeUp 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(18px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-
-  /* Eyebrow with hairline rule before it */
   .hero-eyebrow {
-    font-family: var(--font-body);
-    font-size: 11px;
-    font-weight: 400;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: rgba(250, 247, 242, 0.6);
+    font-weight: 600;
     margin-bottom: var(--space-md);
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .hero-eyebrow::before {
-    content: '';
-    display: inline-block;
-    width: 28px;
-    height: 0.5px;
-    background: rgba(201, 169, 110, 0.7);
-    flex-shrink: 0;
   }
 
   .hero-logo {
     display: block;
     width: 100%;
-    max-width: 460px;
+    max-width: 560px;
     height: auto;
-    margin-bottom: var(--space-md);
-  }
-
-  /* Off-screen rather than display:none, which screen readers skip. */
-  .visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-    border: 0;
   }
 
   .page-hero-title {
-    font-family: 'Georgia Pro', Georgia, 'Times New Roman', serif;
-    font-size: clamp(1.8rem, 4vw, 3rem);
-    font-weight: 300;
-    color: #ffffff;
-    line-height: 1.2;
-    letter-spacing: -0.01em;
-    margin-bottom: var(--space-md);
-    max-width: 680px;
+    font-weight: 400;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    color: var(--color-earth-dark);
+    text-wrap: balance;
   }
+
+  .nowrap { white-space: nowrap; }
+
+  .page-hero-title--short { font-size: clamp(3rem, 6vw, 5.75rem); }
+  .page-hero-title--medium { font-size: clamp(2.6rem, 5vw, 4.75rem); }
+  .page-hero-title--long { font-size: clamp(2.2rem, 4.1vw, 3.9rem); }
 
   .page-hero-subtitle {
-    font-size: var(--text-base);
-    color: rgba(255, 255, 255, 0.6);
-    font-weight: 300;
-    font-style: italic;
-    max-width: 480px;
-    line-height: var(--leading-relaxed);
-    margin-bottom: var(--space-xl);
-    letter-spacing: 0.02em;
+    font-size: clamp(1.1rem, 1.5vw, 1.35rem);
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--color-earth-dark);
+    max-width: 34em;
+    margin: var(--space-lg) 0 0;
   }
 
-  /* Ghost CTA button */
   .hero-cta {
-    display: inline-block;
-    padding: 0.6rem 1.8rem;
-    border: 0.5px solid rgba(255, 255, 255, 0.45);
-    color: rgba(255, 255, 255, 0.9);
-    font-family: var(--font-body);
-    font-size: 0.7rem;
-    font-weight: 500;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    text-decoration: none;
-    border-radius: 2px;
-    transition: background-color 0.25s, border-color 0.25s;
+    margin-top: var(--space-xl);
+    padding: 1.1rem 2.1rem;
+    border-radius: 999px;
+    background: var(--color-earth-dark);
+    color: var(--color-cream);
+    font-size: var(--text-lg);
+    font-weight: 600;
+    transition: background-color var(--transition-fast);
   }
 
   .hero-cta:hover {
-    background-color: rgba(255, 255, 255, 0.12);
-    border-color: rgba(255, 255, 255, 0.7);
+    background: #2c221d;
+    color: var(--color-white);
   }
 
-  /* Hairline gold rule at bottom of banner */
-  .hero-rule-bottom {
+  .hero-photo {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: cover;
+  }
+
+  @media (min-width: 769px) {
+    /* Let the words set the height; the photo fills whatever that is. */
+    .hero-photo { contain: size; }
+    .page-hero:not(.page-hero--photo) .hero-text { max-width: 78%; }
+  }
+
+  .hero-mark {
     position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 1px;
-    background: linear-gradient(
-      to right,
-      rgba(201, 169, 110, 0.8) 0%,
-      rgba(201, 169, 110, 0.4) 40%,
-      transparent 80%
-    );
-    z-index: 3;
+    right: max(2rem, calc((100vw - var(--max-width-wide)) / 2));
+    top: 50%;
+    width: 520px;
+    max-width: none;
+    transform: translateY(-44%);
+    opacity: 0.1;
+    pointer-events: none;
   }
 
-  @media (max-width: 640px) {
-    .page-hero {
-      min-height: 240px;
+  @media (max-width: 768px) {
+    .page-hero--photo {
+      grid-template-columns: 1fr;
+      min-height: 0;
     }
 
-    .page-hero-title {
-      font-size: clamp(1.4rem, 6vw, 1.8rem);
-    }
-
-    .page-hero-subtitle {
-      font-size: var(--text-sm);
-      max-width: 100%;
-    }
+    .hero-text { padding: var(--space-2xl) var(--space-md); }
+    .hero-photo { aspect-ratio: 4 / 3; height: auto; }
+    .hero-mark { width: 320px; right: -90px; }
   }
 </style>

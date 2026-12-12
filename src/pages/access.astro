@@ -42,7 +42,6 @@ import NextSteps from '../components/shared/NextSteps.astro';
 
   <section class="gratitude-banner">
     <div class="container gratitude-inner">
-      <p class="gratitude-eyebrow">With Gratitude</p>
       <h2 class="gratitude-title">This work is made possible by the generosity of people who believe in it.</h2>
       <div class="donor-grid">
         <span class="donor-chip">Shaukat Wadiwalla</span>
@@ -65,7 +64,7 @@ import NextSteps from '../components/shared/NextSteps.astro';
 
   <div class="container container--narrow">
     <section class="page-section">
-      <p class="section-eyebrow">How Your Support Helps</p>
+      <h2 class="section-title">How Your Support Helps</h2>
       <div class="impact-grid">
         <div class="impact-card">
           <h3>Training</h3>
@@ -83,7 +82,7 @@ import NextSteps from '../components/shared/NextSteps.astro';
     </section>
 
     <section class="page-section">
-      <p class="section-eyebrow">Progress</p>
+      <h2 class="section-title">Progress</h2>
       <div class="progress-tracker">
         <div class="progress-bar">
           <div class="progress-fill" style="width: 22.4%;"></div>
@@ -135,7 +134,7 @@ import NextSteps from '../components/shared/NextSteps.astro';
     </section>
 
     <section class="page-section">
-      <p class="section-eyebrow">Roadmap</p>
+      <h2 class="section-title">Roadmap</h2>
       <div class="phases-grid">
         <div class="phase-card">
           <span class="phase-label">Phase 1</span>
@@ -179,7 +178,6 @@ import NextSteps from '../components/shared/NextSteps.astro';
   />
 
   <NextSteps
-    tone="chocolate"
     title="Where to next"
     items={[
       { label: 'The Collective', href: '/collective/', blurb: 'The community your sponsorship opens up.' },
@@ -204,29 +202,6 @@ import NextSteps from '../components/shared/NextSteps.astro';
     line-height: var(--leading-relaxed);
     color: var(--color-text);
     margin-bottom: var(--space-md);
-  }
-
-  /* Section eyebrow headings */
-  .section-eyebrow {
-    font-family: var(--font-body);
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: rgba(208, 144, 91, 0.85);
-    margin-bottom: var(--space-xl);
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .section-eyebrow::before {
-    content: '';
-    display: inline-block;
-    width: 24px;
-    height: 0.5px;
-    background: #d0905b;
-    flex-shrink: 0;
   }
 
   /* Stats strip */
@@ -409,11 +384,6 @@ import NextSteps from '../components/shared/NextSteps.astro';
     text-align: center;
   }
 
-  /* The eyebrow is a flex row, so centring the text alone leaves it left. */
-  .text-center .section-eyebrow {
-    justify-content: center;
-  }
-
   .give-note {
     max-width: 56ch;
     margin: 0 auto;
@@ -425,13 +395,9 @@ import NextSteps from '../components/shared/NextSteps.astro';
 
   /* With Gratitude banner */
   .gratitude-banner {
-    background: linear-gradient(
-      135deg,
-      #190c28 0%,
-      #2e1445 45%,
-      #3d1f5a 100%
-    );
+    background: var(--color-earth-dark);
     padding-block: var(--space-4xl);
+    margin-bottom: var(--space-3xl);
   }
 
   .gratitude-inner {
@@ -443,37 +409,15 @@ import NextSteps from '../components/shared/NextSteps.astro';
     to   { opacity: 1; transform: translateY(0); }
   }
 
-  .gratitude-eyebrow {
-    font-family: var(--font-body);
-    font-size: 11px;
-    font-weight: 400;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: rgba(250, 247, 242, 0.55);
-    margin-bottom: var(--space-md);
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .gratitude-eyebrow::before {
-    content: '';
-    display: inline-block;
-    width: 28px;
-    height: 0.5px;
-    background: #d0905b;
-    flex-shrink: 0;
-  }
-
   .gratitude-title {
     font-family: 'Georgia Pro', Georgia, 'Times New Roman', serif;
-    font-size: clamp(1.3rem, 2.5vw, 2rem);
-    font-weight: 300;
-    color: #ffffff;
-    line-height: 1.3;
-    letter-spacing: -0.01em;
+    font-size: clamp(2rem, 3.8vw, 3.4rem);
+    font-weight: 400;
+    color: var(--color-terracotta);
+    line-height: 1.1;
+    letter-spacing: -0.025em;
     margin-bottom: var(--space-2xl);
-    max-width: 600px;
+    max-width: 17em;
   }
 
   .donor-grid {
@@ -484,14 +428,12 @@ import NextSteps from '../components/shared/NextSteps.astro';
 
   .donor-chip {
     display: inline-block;
-    background: rgba(250, 247, 242, 0.07);
-    border: 0.5px solid rgba(250, 247, 242, 0.2);
+    background: rgba(250, 247, 242, 0.08);
+    border: 1px solid rgba(250, 247, 242, 0.25);
     border-radius: 100px;
     padding: var(--space-xs) var(--space-lg);
-    font-size: var(--text-sm);
-    color: rgba(250, 247, 242, 0.75);
-    font-weight: 300;
-    letter-spacing: 0.03em;
+    font-size: var(--text-base);
+    color: var(--color-cream);
   }
 
   @media (max-width: 768px) {

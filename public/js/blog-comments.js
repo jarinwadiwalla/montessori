@@ -7,27 +7,27 @@
   const style = document.createElement("style");
   style.textContent = `
     .bc-comment { margin-bottom: 20px; padding: 16px; border: 1px solid #E8E0D8; border-radius: 8px; }
-    .bc-reply { margin-left: 32px; margin-top: 12px; border-left: 3px solid #B8755D; }
+    .bc-reply { margin-left: 32px; margin-top: 12px; border-left: 3px solid #d0905b; }
     .bc-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
     .bc-avatar { width: 32px; height: 32px; border-radius: 50%; }
     .bc-name { font-weight: 600; color: #3E312A; font-size: 14px; }
     .bc-time { font-size: 12px; color: #9B8E82; }
     .bc-body { font-size: 14px; line-height: 1.7; color: #5A4D42; }
-    .bc-reply-btn { background: none; border: none; color: #B8755D; font-size: 13px; cursor: pointer; padding: 4px 0; margin-top: 8px; font-family: inherit; }
+    .bc-reply-btn { background: none; border: none; color: #d0905b; font-size: 13px; cursor: pointer; padding: 4px 0; margin-top: 8px; font-family: inherit; }
     .bc-reply-btn:hover { text-decoration: underline; }
     .bc-empty { color: #9B8E82; font-size: 14px; font-style: italic; }
     .bc-pending-notice { background: #FAF3E8; border: 1px solid #E8E0D8; border-radius: 6px; padding: 10px 16px; margin-bottom: 16px; font-size: 13px; color: #5A4D42; }
     .bc-form { margin-top: 20px; }
     .bc-form-row { display: flex; gap: 12px; margin-bottom: 12px; }
     .bc-input { flex: 1; padding: 8px 12px; font-size: 14px; border: 1px solid #E8E0D8; border-radius: 6px; font-family: inherit; color: #3E312A; background: #fff; }
-    .bc-input:focus { outline: none; border-color: #B8755D; box-shadow: 0 0 0 3px rgba(184,117,93,0.15); }
+    .bc-input:focus { outline: none; border-color: #d0905b; box-shadow: 0 0 0 3px rgba(208,144,91,0.25); }
     .bc-textarea { width: 100%; padding: 8px 12px; font-size: 14px; border: 1px solid #E8E0D8; border-radius: 6px; font-family: inherit; min-height: 100px; resize: vertical; color: #3E312A; background: #fff; }
-    .bc-textarea:focus { outline: none; border-color: #B8755D; box-shadow: 0 0 0 3px rgba(184,117,93,0.15); }
+    .bc-textarea:focus { outline: none; border-color: #d0905b; box-shadow: 0 0 0 3px rgba(208,144,91,0.25); }
     .bc-form-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
     .bc-check { font-size: 13px; color: #5A4D42; display: flex; align-items: center; gap: 6px; }
-    .bc-check input { accent-color: #B8755D; }
-    .bc-submit { padding: 8px 20px; background: #d4c4e8; color: #3f265b; border: none; border-radius: 6px; font-size: 14px; font-weight: 500; cursor: pointer; font-family: inherit; transition: background 0.15s; }
-    .bc-submit:hover { background: #c4b0dc; }
+    .bc-check input { accent-color: #d0905b; }
+    .bc-submit { padding: 8px 20px; background: #3e312a; color: #f6efe8; border: none; border-radius: 6px; font-size: 14px; font-weight: 500; cursor: pointer; font-family: inherit; transition: background 0.15s; }
+    .bc-submit:hover { background: #2c221d; }
     .bc-submit:disabled { opacity: 0.6; cursor: not-allowed; }
     .bc-form-status { margin-top: 8px; font-size: 13px; }
     .bc-reply-form { margin-top: 12px; }
@@ -167,11 +167,11 @@
         }
       } else {
         status.textContent = data.error || "Failed to post comment.";
-        status.style.color = "var(--color-terracotta, #B8755D)";
+        status.style.color = "var(--color-terracotta, #d0905b)";
       }
     } catch {
       status.textContent = "Network error. Please try again.";
-      status.style.color = "var(--color-terracotta, #B8755D)";
+      status.style.color = "var(--color-terracotta, #d0905b)";
     }
 
     btn.disabled = false;

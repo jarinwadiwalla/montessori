@@ -37,9 +37,6 @@ import NextSteps from '../components/shared/NextSteps.astro';
 
         <p class="form-note">Unsubscribe any time. Your information is never shared.</p>
       </div>
-
-      <!-- Decorative wave repeat -->
-      <div class="wave-strip"></div>
     </section>
 
     <!-- Fact section -->
@@ -53,7 +50,6 @@ import NextSteps from '../components/shared/NextSteps.astro';
   </div>
 
   <NextSteps
-    tone="terracotta"
     title="While you are here"
     items={[
       { label: 'The Blog', href: '/blog/', blurb: 'Reflections from work with adolescents.' },
@@ -112,24 +108,12 @@ import NextSteps from '../components/shared/NextSteps.astro';
 
   /* ── Hero ── */
   .hero {
-    background-image: url('/images/banner-lavender.jpg');
-    background-size: cover;
-    background-position: center;
-    min-height: 55vh;
+    background: var(--color-terracotta);
     display: flex;
     align-items: center;
     justify-content: center;
     text-align: center;
-    padding: var(--space-5xl) var(--space-md);
-    position: relative;
-  }
-
-  .hero::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to bottom, rgba(228, 210, 248, 0.15) 0%, rgba(228, 210, 248, 0.45) 100%);
-    pointer-events: none;
+    padding: var(--space-4xl) var(--space-md);
   }
 
   .hero-inner {
@@ -147,8 +131,8 @@ import NextSteps from '../components/shared/NextSteps.astro';
 
   .hero-title {
     font-family: var(--font-heading);
-    font-size: var(--text-5xl);
-    color: var(--color-purple);
+    font-size: clamp(3rem, 6vw, 5.75rem);
+    color: var(--color-earth-dark);
     line-height: var(--leading-tight);
     margin-bottom: var(--space-lg);
     letter-spacing: var(--tracking-tight);
@@ -164,7 +148,7 @@ import NextSteps from '../components/shared/NextSteps.astro';
   /* ── Form section ── */
   .form-section {
     background-color: var(--color-cream);
-    padding: var(--space-5xl) var(--space-md);
+    padding: var(--space-4xl) var(--space-md);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -194,7 +178,7 @@ import NextSteps from '../components/shared/NextSteps.astro';
   .form-heading {
     font-family: var(--font-heading);
     font-size: var(--text-3xl);
-    color: var(--color-purple);
+    color: var(--color-earth-dark);
     font-weight: 600;
     margin-bottom: var(--space-md);
     line-height: var(--leading-tight);
@@ -253,14 +237,14 @@ import NextSteps from '../components/shared/NextSteps.astro';
 
   .sub-input:focus {
     outline: none;
-    border-color: var(--color-purple);
-    box-shadow: 0 0 0 3px rgba(63, 38, 91, 0.08);
+    border-color: var(--color-terracotta);
+    box-shadow: 0 0 0 3px rgba(208, 144, 91, 0.25);
   }
 
   .sub-btn {
     width: 100%;
     padding: var(--space-md) var(--space-xl);
-    background-color: var(--color-purple);
+    background-color: var(--color-earth-dark);
     color: var(--color-cream);
     font-family: var(--font-body);
     font-size: var(--text-base);
@@ -273,7 +257,7 @@ import NextSteps from '../components/shared/NextSteps.astro';
   }
 
   .sub-btn:hover {
-    background-color: var(--color-purple-light);
+    background-color: #2c221d;
     transform: translateY(-1px);
   }
 
@@ -305,19 +289,6 @@ import NextSteps from '../components/shared/NextSteps.astro';
     opacity: 0.7;
   }
 
-  /* ── Wave strip ── */
-  .wave-strip {
-    width: 100%;
-    max-width: 520px;
-    height: 40px;
-    margin-top: var(--space-2xl);
-    background-image: url('/images/banner-lavender.jpg');
-    background-size: cover;
-    background-position: center;
-    border-radius: var(--radius-xl);
-    opacity: 0.6;
-  }
-
   /* ── Quote ── */
   .quote-section {
     background-color: var(--color-lavender);
@@ -334,7 +305,7 @@ import NextSteps from '../components/shared/NextSteps.astro';
     font-family: var(--font-heading);
     font-size: var(--text-xl);
     font-style: italic;
-    color: var(--color-purple);
+    color: var(--color-earth-dark);
     line-height: var(--leading-relaxed);
     margin-bottom: var(--space-md);
   }
@@ -343,15 +314,11 @@ import NextSteps from '../components/shared/NextSteps.astro';
     font-family: var(--font-body);
     font-size: var(--text-base);
     font-weight: 600;
-    color: var(--color-terracotta);
+    color: var(--color-earth-dark);
     letter-spacing: var(--tracking-wide);
   }
 
   @media (max-width: 640px) {
-    .hero-title {
-      font-size: var(--text-4xl);
-    }
-
     .hero-logo {
       width: 180px;
     }

@@ -42,7 +42,6 @@ import NextSteps from '../components/shared/NextSteps.astro';
   />
 
   <NextSteps
-    tone="terracotta"
     title="Where to next"
     items={[
       { label: 'What is Montessori for Adolescents?', href: '/what-is-montessori-for-adolescents/', blurb: 'Education built for the third plane of development.' },
@@ -55,14 +54,6 @@ import NextSteps from '../components/shared/NextSteps.astro';
 </BaseLayout>
 
 <style>
-  /* Shared components (carousel, quote) still ask for purple because other
-     pages use them. Inside the homepage those names mean chocolate and clay. */
-  .home {
-    background: #f6efe8;
-    --color-purple: var(--color-earth-dark);
-    --color-lavender: var(--color-terracotta);
-  }
-
   /* Lavender is the occasional accent: one band on the page, with chocolate
      text. Chocolate, not terracotta, for the name so it stays readable. */
   .home :global(.quote-banner) {
@@ -72,11 +63,6 @@ import NextSteps from '../components/shared/NextSteps.astro';
   .home :global(.quote-author),
   .home :global(.quote-source) {
     color: var(--color-earth-dark);
-  }
-
-  /* The clay band runs straight into the chocolate footer. */
-  :global(body:has(.home) .site-footer) {
-    margin-top: 0;
   }
 
   .carousel-section {

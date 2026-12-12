@@ -46,6 +46,11 @@ const { title, description, heroTitle, heroLogo, heroSubtitle, heroEyebrow, hero
     padding-block: var(--space-3xl);
   }
 
+  /* The closing band runs straight into the footer. */
+  :global(.page-content:has(> .next)) {
+    padding-bottom: 0;
+  }
+
   /* App-style pages (the Collective portal) skip the hero and sit close
      to the header, so the room feels like an app, not a brochure. */
   .page-content--flush {

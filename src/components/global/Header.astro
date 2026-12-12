@@ -1,16 +1,12 @@
 ---
 import Navigation from './Navigation.astro';
-
-// The clay look is on the homepage only for now; every other page keeps the
-// cream header until its own banner is recoloured.
-const clay = Astro.url.pathname === '/';
 ---
 
-<header class:list={['site-header', { 'site-header--clay': clay }]}>
+<header class="site-header">
   <div class="container header-inner">
     <a href="/" class="logo" aria-label="Montessori for Adolescents, Home">
-      <img src={clay ? '/images/logo-chocolate.png' : '/images/logo-dark-purple.png'} alt="Montessori for Adolescents" class="logo-image" width="1063" height="1063" />
-      {clay && <span class="logo-name">Montessori for Adolescents</span>}
+      <img src="/images/logo-chocolate.png" alt="Montessori for Adolescents" class="logo-image" width="1063" height="1063" />
+      <span class="logo-name">Montessori for Adolescents</span>
     </a>
     <Navigation />
     <button class="mobile-toggle" aria-label="Open menu" aria-expanded="false">
@@ -24,9 +20,7 @@ const clay = Astro.url.pathname === '/';
     position: sticky;
     top: 0;
     z-index: 100;
-    background-color: rgba(250, 247, 242, 0.95);
-    backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--color-border);
+    background-color: var(--color-terracotta);
     height: var(--header-height);
     display: flex;
     align-items: center;
@@ -51,13 +45,6 @@ const clay = Astro.url.pathname === '/';
     width: auto;
   }
 
-  /* --- Clay (homepage) --- */
-  .site-header--clay {
-    background-color: var(--color-terracotta);
-    backdrop-filter: none;
-    border-bottom: none;
-  }
-
   .logo-name {
     font-size: var(--text-lg);
     font-weight: 600;
@@ -66,63 +53,14 @@ const clay = Astro.url.pathname === '/';
     white-space: nowrap;
   }
 
-  .site-header--clay .hamburger,
-  .site-header--clay .hamburger::before,
-  .site-header--clay .hamburger::after {
-    background-color: var(--color-earth-dark);
-  }
-
-  /* Only chocolate is readable on clay, so the usual terracotta hover and
-     active colours have to change here. */
-  .site-header--clay :global(.nav-link) {
-    color: var(--color-earth-dark);
-    font-size: var(--text-base);
-    letter-spacing: 0;
-    text-transform: none;
-  }
-
-  .site-header--clay :global(.nav-link:hover) {
-    color: var(--color-earth-dark);
-    background-color: rgba(62, 49, 42, 0.1);
-  }
-
-  .site-header--clay :global(.nav-link--cta) {
-    padding-inline: var(--space-lg);
-    background-color: var(--color-earth-dark);
-    border-color: var(--color-earth-dark);
-    color: var(--color-cream);
-    font-weight: 600;
-  }
-
-  .site-header--clay :global(.nav-link--cta:hover) {
-    background-color: #2c221d;
-    color: var(--color-white);
-  }
-
-  .site-header--clay :global(.nav-sublink) {
-    font-size: var(--text-base);
-    letter-spacing: 0;
-    text-transform: none;
-  }
-
-  .site-header--clay :global(.nav-sublink--cta),
-  .site-header--clay :global(.nav-sublink--cta:hover) {
-    color: var(--color-earth-dark);
-  }
-
-  .site-header--clay :global(.nav-sublink:hover) {
-    color: var(--color-earth-dark);
-    background-color: rgba(208, 144, 91, 0.2);
-  }
-
   /* Not enough room for the name beside the full menu on a tablet. */
   @media (min-width: 769px) and (max-width: 1023px) {
     .logo-name { display: none; }
   }
 
   @media (max-width: 768px) {
-    .site-header--clay .header-inner { gap: var(--space-sm); }
-    .site-header--clay .logo-image { height: 60px; }
+    .header-inner { gap: var(--space-sm); }
+    .logo-image { height: 60px; }
     .logo-name { font-size: var(--text-base); margin-left: var(--space-xs); }
   }
 
@@ -140,7 +78,7 @@ const clay = Astro.url.pathname === '/';
     display: block;
     width: 24px;
     height: 2px;
-    background-color: var(--color-earth);
+    background-color: var(--color-earth-dark);
     transition: var(--transition-base);
   }
 

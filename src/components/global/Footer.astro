@@ -7,11 +7,11 @@ const currentYear = new Date().getFullYear();
 
 <footer class="site-footer">
   <!-- Watermark logo -->
-  <img src="/images/logo-dark-purple.png" alt="" class="footer-watermark" aria-hidden="true" />
+  <img src="/images/logo-chocolate.png" alt="" class="footer-watermark" aria-hidden="true" />
 
   <div class="container">
     <a href="/" class="brand-link">
-      <img src="/images/logo-dark-purple.png" alt="Montessori for Adolescents" class="brand-logo" width="1063" height="1063" />
+      <img src="/images/logo-chocolate.png" alt="Montessori for Adolescents" class="brand-logo" width="1063" height="1063" />
       <p class="brand-name">Montessori for Adolescents</p>
     </a>
     <div class="top-rule"></div>
@@ -86,7 +86,6 @@ const currentYear = new Date().getFullYear();
     background: var(--color-earth-dark);
     color: #fff;
     padding: var(--space-3xl) 0 0;
-    margin-top: var(--space-4xl);
     font-family: var(--font-body);
     position: relative;
     overflow: hidden;
@@ -169,7 +168,7 @@ const currentYear = new Date().getFullYear();
   .brand-desc {
     font-size: 0.75rem;
     line-height: 1.8;
-    color: rgba(200, 175, 230, 0.45);
+    color: rgba(250, 247, 242, 0.6);
     font-weight: 300;
     margin-bottom: var(--space-xl);
     max-width: 280px;
@@ -198,7 +197,7 @@ const currentYear = new Date().getFullYear();
     border-bottom: 1px solid rgba(250, 247, 242, 0.6);
     border-radius: 0;
     padding: 9px 12px;
-    font-size: 11px;
+    font-size: var(--text-sm);
     letter-spacing: 0.04em;
     color: #ffffff;
     background: transparent;
@@ -219,9 +218,8 @@ const currentYear = new Date().getFullYear();
     border-top: 1px solid rgba(250, 247, 242, 0.6);
     border-radius: 0;
     color: #ffffff;
-    font-size: 11px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    font-size: var(--text-sm);
+    letter-spacing: 0;
     padding: 9px 12px;
     transition: background 0.2s, color 0.2s;
   }
@@ -248,11 +246,10 @@ const currentYear = new Date().getFullYear();
     border: 0.5px solid rgba(208, 144, 91, 0.75);
     color: #d0905b;
     border-radius: 2px;
-    font-size: 11px;
-    letter-spacing: 0.14em;
+    font-size: var(--text-sm);
+    letter-spacing: 0;
     padding: 10px 20px;
     transition: background 0.2s, color 0.2s, border-color 0.2s;
-    text-transform: uppercase;
   }
 
   .footer-donate-wrap :global(.donate-button:hover) {
@@ -269,10 +266,9 @@ const currentYear = new Date().getFullYear();
 
   /* Nav column headings */
   .col-heading {
-    font-size: 10px;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: rgba(208, 144, 91, 0.75);
+    font-family: var(--font-heading);
+    font-size: var(--text-xl);
+    color: var(--color-terracotta);
     margin-bottom: var(--space-sm);
     font-weight: 400;
     text-align: center;
@@ -290,16 +286,16 @@ const currentYear = new Date().getFullYear();
   }
 
   .col-links a {
-    font-size: 0.8125rem;
-    color: rgba(250, 247, 242, 0.55);
+    font-size: var(--text-base);
+    color: rgba(250, 247, 242, 0.85);
     text-decoration: none;
-    font-weight: 300;
+    font-weight: 400;
     letter-spacing: 0.02em;
     transition: color 0.2s;
   }
 
   .col-links a:hover {
-    color: rgba(250, 247, 242, 0.9);
+    color: #ffffff;
   }
 
   /* Bottom bar */
@@ -311,14 +307,14 @@ const currentYear = new Date().getFullYear();
   }
 
   .copy {
-    font-size: 11px;
-    color: rgba(250, 247, 242, 0.5);
+    font-size: var(--text-sm);
+    color: rgba(250, 247, 242, 0.7);
     letter-spacing: 0.06em;
     margin: 0;
   }
 
   .footer-ig-icon {
-    color: rgba(250, 247, 242, 0.5);
+    color: rgba(250, 247, 242, 0.7);
     display: flex;
     align-items: center;
     transition: color 0.2s;

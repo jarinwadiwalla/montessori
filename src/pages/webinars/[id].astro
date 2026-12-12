@@ -96,9 +96,6 @@ const eventJsonLd = JSON.stringify({
 
   <!-- ===== Hero ===== -->
   <section class="event-hero">
-    <div class="hero-glow hero-glow--lavender"></div>
-    <div class="hero-glow hero-glow--terracotta"></div>
-
     <div class="container hero-grid">
       <div class="hero-copy">
         <p class="event-eyebrow">{isRecording ? 'Webinar Recording · Watch Anytime' : 'Live Webinar · Online'}</p>
@@ -170,7 +167,7 @@ const eventJsonLd = JSON.stringify({
 
       <div class="webinar-main">
         <section class="about-section" id="about">
-          <p class="section-eyebrow">About This Session</p>
+          <h2 class="section-title">About This Session</h2>
           <div class="webinar-body">
             <Content />
           </div>
@@ -178,7 +175,7 @@ const eventJsonLd = JSON.stringify({
 
         {webinar.data.topics.length > 0 && (
           <section class="topics-section">
-            <p class="section-eyebrow">What We'll Cover</p>
+            <h2 class="section-title">What We'll Cover</h2>
             <div class="topics-grid">
               {webinar.data.topics.map((topic, i) => (
                 <div class="topic-card">
@@ -191,7 +188,7 @@ const eventJsonLd = JSON.stringify({
         )}
 
         <section class="gallery-section">
-          <p class="section-eyebrow">Scenes From the Environment</p>
+          <h2 class="section-title">Scenes From the Environment</h2>
           <div class="gallery-grid">
             {galleryPhotos.map((photo) => (
               <img src={photo.src} alt={photo.alt} class="gallery-photo" loading="lazy" />
@@ -201,7 +198,7 @@ const eventJsonLd = JSON.stringify({
 
         {team.length > 0 && (
           <section class="presenter-section">
-            <p class="section-eyebrow">Our Team</p>
+            <h2 class="section-title">Our Team</h2>
             <div class="team-list">
               {team.map((member) => (
                 <div class="presenter-card">
@@ -302,7 +299,6 @@ const eventJsonLd = JSON.stringify({
   </div>
 
   <NextSteps
-    tone="chocolate"
     title="Where to next"
     items={[
       { label: 'All Resources', href: '/resources/', blurb: 'More webinars and downloadable guides.' },
@@ -377,31 +373,7 @@ const eventJsonLd = JSON.stringify({
   .event-hero {
     position: relative;
     overflow: hidden;
-    background: linear-gradient(180deg, #f7f1ea 0%, var(--color-cream) 100%);
-    border-bottom: 1px solid var(--color-border);
-  }
-
-  .hero-glow {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(80px);
-    pointer-events: none;
-  }
-
-  .hero-glow--lavender {
-    width: 480px;
-    height: 480px;
-    top: -160px;
-    right: -80px;
-    background: radial-gradient(circle, rgba(228, 210, 248, 0.55), transparent 70%);
-  }
-
-  .hero-glow--terracotta {
-    width: 420px;
-    height: 420px;
-    bottom: -180px;
-    left: -120px;
-    background: radial-gradient(circle, rgba(208, 144, 91, 0.18), transparent 70%);
+    background: var(--color-terracotta);
   }
 
   .hero-grid {
@@ -431,9 +403,8 @@ const eventJsonLd = JSON.stringify({
     font-weight: 500;
     letter-spacing: 0.22em;
     text-transform: uppercase;
-    color: var(--color-purple);
-    background: rgba(228, 210, 248, 0.5);
-    border: 1px solid rgba(63, 38, 91, 0.12);
+    color: var(--color-earth-dark);
+    background: var(--color-cream);
     padding: 7px 16px;
     border-radius: 999px;
     margin-bottom: var(--space-lg);
@@ -450,7 +421,7 @@ const eventJsonLd = JSON.stringify({
 
   .event-title {
     font-family: 'Georgia Pro', Georgia, 'Times New Roman', serif;
-    font-size: clamp(1.9rem, 3.6vw, 3rem);
+    font-size: clamp(2.2rem, 4.1vw, 3.9rem);
     font-weight: 400;
     line-height: 1.15;
     letter-spacing: -0.015em;
@@ -464,7 +435,7 @@ const eventJsonLd = JSON.stringify({
     font-style: italic;
     font-weight: 300;
     font-size: 0.62em;
-    color: var(--color-terracotta-dark);
+    color: var(--color-earth-dark);
     margin-top: 0.35em;
   }
 
@@ -495,8 +466,8 @@ const eventJsonLd = JSON.stringify({
   }
 
   .meta-pill--price {
-    background: var(--color-purple);
-    border-color: var(--color-purple);
+    background: var(--color-earth-dark);
+    border-color: var(--color-earth-dark);
     color: #ffffff;
   }
 
@@ -510,7 +481,7 @@ const eventJsonLd = JSON.stringify({
   .btn-primary {
     display: inline-block;
     padding: 0.95rem 2.4rem;
-    background: linear-gradient(135deg, var(--color-purple) 0%, var(--color-purple-light) 100%);
+    background: var(--color-earth-dark);
     color: #ffffff;
     font-family: var(--font-body);
     font-size: 0.75rem;
@@ -519,20 +490,20 @@ const eventJsonLd = JSON.stringify({
     text-transform: uppercase;
     text-decoration: none;
     border-radius: 999px;
-    box-shadow: 0 10px 24px -8px rgba(63, 38, 91, 0.45);
+    box-shadow: 0 10px 24px -8px rgba(62, 49, 42, 0.45);
     transition: transform 0.25s, box-shadow 0.25s;
   }
 
   .btn-primary:hover {
     color: #ffffff;
     transform: translateY(-2px);
-    box-shadow: 0 14px 30px -8px rgba(63, 38, 91, 0.55);
+    box-shadow: 0 14px 30px -8px rgba(62, 49, 42, 0.55);
   }
 
   .btn-ghost {
     display: inline-block;
     padding: 0.95rem 1.6rem;
-    color: var(--color-earth);
+    color: var(--color-earth-dark);
     font-family: var(--font-body);
     font-size: 0.75rem;
     font-weight: 500;
@@ -540,7 +511,7 @@ const eventJsonLd = JSON.stringify({
     text-transform: uppercase;
     text-decoration: none;
     border-radius: 999px;
-    border: 1px solid rgba(92, 74, 58, 0.25);
+    border: 1px solid rgba(62, 49, 42, 0.6);
     transition: border-color 0.25s, background-color 0.25s;
   }
 
@@ -559,7 +530,7 @@ const eventJsonLd = JSON.stringify({
     content: '';
     position: absolute;
     inset: 14px -14px -14px 14px;
-    background: linear-gradient(135deg, rgba(208, 144, 91, 0.25), rgba(228, 210, 248, 0.45));
+    background: rgba(62, 49, 42, 0.16);
     border-radius: 32px;
     z-index: 0;
   }
@@ -572,7 +543,7 @@ const eventJsonLd = JSON.stringify({
     aspect-ratio: 4 / 3;
     object-fit: cover;
     border-radius: 28px;
-    box-shadow: 0 30px 60px -20px rgba(63, 38, 91, 0.35);
+    box-shadow: 0 30px 60px -20px rgba(62, 49, 42, 0.35);
   }
 
   /* ===== Layout ===== */
@@ -585,28 +556,6 @@ const eventJsonLd = JSON.stringify({
     grid-template-columns: minmax(0, 1fr) 360px;
     gap: var(--space-3xl);
     align-items: start;
-  }
-
-  .section-eyebrow {
-    font-family: var(--font-body);
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: var(--color-purple);
-    margin-bottom: var(--space-lg);
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .section-eyebrow::before {
-    content: '';
-    display: inline-block;
-    width: 24px;
-    height: 0.5px;
-    background: var(--color-purple);
-    flex-shrink: 0;
   }
 
   .about-section,
@@ -757,7 +706,7 @@ const eventJsonLd = JSON.stringify({
     border: 1px solid var(--color-border);
     border-radius: var(--radius-xl);
     padding: var(--space-xl);
-    box-shadow: 0 20px 50px -25px rgba(63, 38, 91, 0.35);
+    box-shadow: 0 20px 50px -25px rgba(62, 49, 42, 0.35);
   }
 
   .register-heading {
@@ -766,7 +715,7 @@ const eventJsonLd = JSON.stringify({
     font-weight: 500;
     letter-spacing: 0.22em;
     text-transform: uppercase;
-    color: var(--color-purple);
+    color: var(--color-earth-dark);
     margin-bottom: var(--space-lg);
   }
 
@@ -814,7 +763,7 @@ const eventJsonLd = JSON.stringify({
     width: 100%;
     text-align: center;
     padding: 0.95rem 1.5rem;
-    background: linear-gradient(135deg, var(--color-purple) 0%, var(--color-purple-light) 100%);
+    background: var(--color-earth-dark);
     color: #ffffff;
     font-family: var(--font-body);
     font-size: 0.75rem;
@@ -823,14 +772,14 @@ const eventJsonLd = JSON.stringify({
     text-transform: uppercase;
     text-decoration: none;
     border-radius: 999px;
-    box-shadow: 0 10px 24px -8px rgba(63, 38, 91, 0.45);
+    box-shadow: 0 10px 24px -8px rgba(62, 49, 42, 0.45);
     transition: transform 0.25s, box-shadow 0.25s;
   }
 
   a.register-btn:hover {
     color: #ffffff;
     transform: translateY(-2px);
-    box-shadow: 0 14px 30px -8px rgba(63, 38, 91, 0.55);
+    box-shadow: 0 14px 30px -8px rgba(62, 49, 42, 0.55);
   }
 
   .register-btn--soon {
@@ -861,7 +810,7 @@ const eventJsonLd = JSON.stringify({
     align-items: center;
     background: var(--color-white);
     border: 1px solid var(--color-border);
-    border-left: 3px solid var(--color-purple);
+    border-left: 3px solid var(--color-terracotta);
     border-radius: 0 var(--radius-xl) var(--radius-xl) 0;
     padding: var(--space-xl);
     margin-bottom: var(--space-2xl);
@@ -879,7 +828,7 @@ const eventJsonLd = JSON.stringify({
     font-weight: 500;
     letter-spacing: 0.22em;
     text-transform: uppercase;
-    color: var(--color-purple);
+    color: var(--color-earth-dark);
     margin-bottom: var(--space-sm);
   }
 
@@ -915,7 +864,7 @@ const eventJsonLd = JSON.stringify({
   .access-form button {
     width: 100%;
     padding: 0.85rem 1.5rem;
-    background: var(--color-purple);
+    background: var(--color-earth-dark);
     color: #ffffff;
     border: none;
     border-radius: 999px;
@@ -961,7 +910,7 @@ const eventJsonLd = JSON.stringify({
     justify-content: space-between;
     gap: var(--space-xl);
     flex-wrap: wrap;
-    background: linear-gradient(135deg, var(--color-purple) 0%, #55357c 60%, var(--color-purple-light) 100%);
+    background: var(--color-earth-dark);
     border-radius: var(--radius-xl);
     padding: var(--space-2xl);
   }
@@ -983,7 +932,7 @@ const eventJsonLd = JSON.stringify({
     display: inline-block;
     padding: 0.95rem 2.4rem;
     background: #ffffff;
-    color: var(--color-purple);
+    color: var(--color-earth-dark);
     font-family: var(--font-body);
     font-size: 0.75rem;
     font-weight: 600;
@@ -996,7 +945,7 @@ const eventJsonLd = JSON.stringify({
   }
 
   .cta-btn:hover {
-    color: var(--color-purple);
+    color: var(--color-earth-dark);
     transform: translateY(-2px);
     box-shadow: 0 14px 30px -8px rgba(0, 0, 0, 0.35);
   }
