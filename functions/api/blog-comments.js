@@ -1,4 +1,6 @@
 import { requireAdmin } from "../lib/auth.js";
+import { emailLayout, highlight, LINK, TEXT } from "../lib/email-layout.js";
+import { esc } from "../lib/event-rsvp.js";
 
 async function md5Hash(str) {
   const data = new TextEncoder().encode(str.trim().toLowerCase());
@@ -195,7 +197,12 @@ export async function onRequestPut(context) {
               from: "Montessori for Adolescents <newsletter@montessoriforadolescents.com>",
               to: [parent.author_email],
               subject: `${comment.author_name} replied to your comment`,
-              html: `<p><strong>${comment.author_name}</strong> replied to your comment on <a href="https://montessoriforadolescents.com/blog/${comment.slug}/#comment-${comment.id}">this post</a>:</p><blockquote>${comment.body}</blockquote>`,
+              html: emailLayout({
+                heading: `${esc(comment.author_name)} replied to your comment`,
+                body:
+                  `<p ${TEXT}><strong>${esc(comment.author_name)}</strong> replied to your comment on <a href="https://montessoriforadolescents.com/blog/${comment.slug}/#comment-${comment.id}" ${LINK}>this post</a>:</p>` +
+                  highlight(esc(comment.body)),
+              }),
             }),
           }).catch(() => {})
         );

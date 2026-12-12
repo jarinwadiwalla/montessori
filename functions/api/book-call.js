@@ -9,6 +9,7 @@
 // of each other would both pass a check, and only one can have the call.
 
 import { inviteForCall } from "../lib/calendar.js";
+import { button, emailLayout, COLOURS, TEXT } from "../lib/email-layout.js";
 
 const FROM = "Montessori for Adolescents <newsletter@montessoriforadolescents.com>";
 const HOST_EMAIL = "jarin.wadiwalla@gmail.com";
@@ -135,23 +136,15 @@ export async function onRequestPost(context) {
     return res;
   };
 
-  const shell = (inner) => `
-    <div style="font-family:Georgia,serif;max-width:560px;color:#4A3F35;line-height:1.7;">
-      ${inner}
-      <p style="margin-top:2rem;font-size:13px;color:#6E5D50;">
-        Montessori for Adolescents &middot; montessoriforadolescents.com
-      </p>
-    </div>`;
-
   const detail = `
     <table style="border-collapse:collapse;margin:1rem 0;">
-      <tr><td style="padding:4px 12px 4px 0;color:#6E5D50;">When</td><td>${esc(slotHost)}</td></tr>
-      <tr><td style="padding:4px 12px 4px 0;color:#6E5D50;">Their time</td><td>${esc(slotVisitor)}</td></tr>
-      <tr><td style="padding:4px 12px 4px 0;color:#6E5D50;">Name</td><td>${esc(name)}</td></tr>
-      ${phone ? `<tr><td style="padding:4px 12px 4px 0;color:#6E5D50;">Phone</td><td>${esc(phone)}</td></tr>` : ""}
-      <tr><td style="padding:4px 12px 4px 0;color:#6E5D50;">Email</td><td>${esc(email)}</td></tr>
+      <tr><td style="padding:4px 12px 4px 0;color:#6E5D50;white-space:nowrap;vertical-align:top;">When</td><td>${esc(slotHost)}</td></tr>
+      <tr><td style="padding:4px 12px 4px 0;color:#6E5D50;white-space:nowrap;vertical-align:top;">Their time</td><td>${esc(slotVisitor)}</td></tr>
+      <tr><td style="padding:4px 12px 4px 0;color:#6E5D50;white-space:nowrap;vertical-align:top;">Name</td><td>${esc(name)}</td></tr>
+      ${phone ? `<tr><td style="padding:4px 12px 4px 0;color:#6E5D50;white-space:nowrap;vertical-align:top;">Phone</td><td>${esc(phone)}</td></tr>` : ""}
+      <tr><td style="padding:4px 12px 4px 0;color:#6E5D50;white-space:nowrap;vertical-align:top;">Email</td><td>${esc(email)}</td></tr>
     </table>
-    ${note ? `<p style="background:#EEE4DB;border-left:3px solid #D0905B;padding:12px 16px;">${esc(note)}</p>` : ""}`;
+    ${note ? `<p style="background:${COLOURS.tint};border-radius:14px;padding:16px 20px;">${esc(note)}</p>` : ""}`;
 
   const results = await Promise.allSettled([
     sendWithInvite({
@@ -159,37 +152,32 @@ export async function onRequestPost(context) {
       to: [HOST_EMAIL],
       reply_to: email,
       subject: `${about} call booked: ${name}`,
-      html: shell(`<h2 style="font-weight:normal;">A ${CALL_MINUTES}-minute call is booked</h2>${detail}
+      html: emailLayout({ heading: `A ${CALL_MINUTES}-minute call is booked`, body: `${detail}
         <p style="font-size:14px;color:#6E5D50;">
-          ${meetLink ? `On Google Meet: <a href="${esc(meetLink)}">${esc(meetLink)}</a>` : "No Google Meet link is configured yet, so send one to them."}
+          ${meetLink ? `On Google Meet: <a href="${esc(meetLink)}" style="color:${COLOURS.link};">${esc(meetLink)}</a>` : "No Google Meet link is configured yet, so send one to them."}
           <br>Reply to this email to reach ${esc(name)}.
-        </p>${hostInvite.calendarBlock}`),
+        </p>${hostInvite.calendarBlock}` }),
     }, hostInvite),
     sendWithInvite({
       from: FROM,
       to: [email],
       reply_to: HOST_EMAIL,
       subject: `Your call is booked: ${slotVisitor || "confirmed"}`,
-      html: shell(`
-        <h2 style="font-weight:normal;">Your call is booked</h2>
-        <p>Thank you for booking a ${CALL_MINUTES}-minute call. Here are the details:</p>
+      html: emailLayout({ heading: "Your call is booked", body: `
+        <p ${TEXT}>Thank you for booking a ${CALL_MINUTES}-minute call. Here are the details:</p>
         <table style="border-collapse:collapse;margin:1rem 0;">
-          <tr><td style="padding:4px 12px 4px 0;color:#6E5D50;">When</td><td><strong>${esc(slotVisitor)}</strong></td></tr>
-          <tr><td style="padding:4px 12px 4px 0;color:#6E5D50;">Length</td><td>${CALL_MINUTES} minutes</td></tr>
-          <tr><td style="padding:4px 12px 4px 0;color:#6E5D50;">Where</td><td>Google Meet, on video</td></tr>
+          <tr><td style="padding:4px 12px 4px 0;color:#6E5D50;white-space:nowrap;vertical-align:top;">When</td><td><strong>${esc(slotVisitor)}</strong></td></tr>
+          <tr><td style="padding:4px 12px 4px 0;color:#6E5D50;white-space:nowrap;vertical-align:top;">Length</td><td>${CALL_MINUTES} minutes</td></tr>
+          <tr><td style="padding:4px 12px 4px 0;color:#6E5D50;white-space:nowrap;vertical-align:top;">Where</td><td>Google Meet, on video</td></tr>
         </table>
         ${meetLink ? `
-        <table cellpadding="0" cellspacing="0" style="margin:1.5rem 0;">
-          <tr><td style="background:#D0905B;border-radius:8px;">
-            <a href="${esc(meetLink)}" style="display:block;padding:14px 32px;color:#3E312A;font-family:Arial,sans-serif;font-size:15px;font-weight:600;text-decoration:none;">Join on Google Meet</a>
-          </td></tr>
-        </table>
+        ${button(esc(meetLink), "Join on Google Meet")}
         <p style="font-size:14px;color:#6E5D50;">Or paste this into your browser:<br>
           <a href="${esc(meetLink)}" style="color:#96552B;word-break:break-all;">${esc(meetLink)}</a></p>`
-        : `<p>I will email you the Google Meet link before we speak.</p>`}
+        : `<p ${TEXT}>I will email you the Google Meet link before we speak.</p>`}
         ${visitorInvite.calendarBlock}
-        <p>If you need to move it or cancel, simply reply to this email.</p>
-        <p>Looking forward to speaking,<br>Jarin</p>`),
+        <p ${TEXT}>If you need to move it or cancel, simply reply to this email.</p>
+        <p ${TEXT}>Looking forward to speaking,<br>Jarin</p>` }),
     }, visitorInvite),
   ]);
 

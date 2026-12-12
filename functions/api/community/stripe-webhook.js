@@ -18,6 +18,7 @@ import { ensureHandle } from "../../lib/community-mentions.js";
 import { classifyPayment, recordPayment } from "../../lib/payments.js";
 import { grantRecordingsForCheckout } from "../../lib/webinar-access.js";
 import { getTemplate, renderTemplate, greetingName } from "../../lib/email-templates.js";
+import { MUTED } from "../../lib/email-layout.js";
 
 const SITE = "https://montessoriforadolescents.com";
 const TOLERANCE_SECONDS = 300;
@@ -409,7 +410,7 @@ async function sendWelcome(context, email, name, plan) {
     },
     {
       dues_note: dues
-        ? `<p style="color:#6b5b7d;font-size:14px;">${dues}</p>`
+        ? `<p ${MUTED}>${dues}</p>`
         : "",
     }
   );
@@ -447,7 +448,7 @@ async function notifyAdmin(context, message, subject = "New Collective member") 
         from: "Montessori for Adolescents <newsletter@montessoriforadolescents.com>",
         to: [env.ADMIN_EMAIL],
         subject,
-        html: `<div style="font-family:-apple-system,Segoe UI,sans-serif;font-size:16px;line-height:1.6;color:#3f265b;">${message}</div>`,
+        html: `<div style="font-family:-apple-system,Segoe UI,sans-serif;font-size:16px;line-height:1.6;color:#3e312a;">${message}</div>`,
       }),
     }).catch(() => {})
   );

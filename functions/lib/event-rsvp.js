@@ -6,6 +6,7 @@
 
 import { getTemplate, renderTemplate, greetingName } from "./email-templates.js";
 import { inviteForEmail } from "./calendar.js";
+import { button, highlight, COLOURS, MUTED, TEXT } from "./email-layout.js";
 
 const SITE = "https://montessoriforadolescents.com";
 const FROM = "Montessori Adolescent Collective <newsletter@montessoriforadolescents.com>";
@@ -38,22 +39,15 @@ export async function sendRsvpEmail(env, member, event) {
     const tpl = await getTemplate(env, "event-rsvp");
 
     const when = formatWhen(event.starts_at);
-    const whenBlock =
-      `<table width="100%" cellpadding="0" cellspacing="0" style="margin:24px 0;">` +
-      `<tr><td style="background:#EEE4DB;border-left:4px solid #D0905B;border-radius:0 8px 8px 0;padding:18px 22px;">` +
-      `<p style="margin:0;color:#3E312A;font-size:18px;">${esc(when)}</p>` +
-      (event.timezone_note
-        ? `<p style="margin:8px 0 0;color:#4A3F35;font-size:15px;">${esc(event.timezone_note)}</p>`
-        : "") +
-      `</td></tr></table>`;
+    const whenBlock = highlight(esc(when), esc(event.timezone_note));
 
     // Eleven of the twelve gatherings have no link yet. Promise one rather
     // than rendering a dead button.
     const joinBlock = event.link
-      ? `<p style="margin:28px 0;"><a href="${esc(event.link)}" style="background:#3f265b;color:#ffffff;padding:14px 28px;border-radius:999px;text-decoration:none;display:inline-block;">Join the gathering</a></p>` +
-        `<p style="color:#6b5b7d;font-size:14px;">Or paste this into your browser:<br>` +
-        `<a href="${esc(event.link)}" style="color:#3f265b;word-break:break-all;">${esc(event.link)}</a></p>`
-      : `<p>We will email you the joining link before we meet.</p>`;
+      ? button(esc(event.link), "Join the gathering") +
+        `<p ${MUTED}>Or paste this into your browser:<br>` +
+        `<a href="${esc(event.link)}" style="color:${COLOURS.link};word-break:break-all;">${esc(event.link)}</a></p>`
+      : `<p ${TEXT}>We will email you the joining link before we meet.</p>`;
 
     // The invite rides in the join block rather than its own placeholder,
     // so a template already edited in Guru gains it without being touched.

@@ -7,11 +7,12 @@
 // are HTML-escaped on the way in, so an edited template can't be broken
 // (or abused) by what a member typed as their name.
 
-const WRAP_OPEN =
-  '<div style="font-family:-apple-system,Segoe UI,sans-serif;font-size:16px;line-height:1.6;color:#3f265b;">';
-const BTN =
-  'style="background:#3f265b;color:#ffffff;padding:14px 28px;border-radius:999px;text-decoration:none;display:inline-block;"';
-const MUTED = 'style="color:#6b5b7d;font-size:14px;"';
+// Each `html` below is only the words. renderTemplate() puts them inside the
+// shared clay layout (lib/email-layout.js), titled with `heading`, or with
+// the subject when there is none. An edited template saved as a complete
+// page of its own is sent exactly as saved.
+
+import { button, emailLayout, highlight, COLOURS, LINK, MUTED, TEXT } from "./email-layout.js";
 
 export const EMAIL_TEMPLATES = {
   "member-welcome": {
@@ -20,18 +21,18 @@ export const EMAIL_TEMPLATES = {
       "Sent when someone joins the Collective through Stripe. Contains their first sign-in link.",
     vars: ["greeting_name", "link", "expires_in", "dues_note", "site"],
     subject: "Welcome to the Montessori Adolescent Collective",
-    html: `${WRAP_OPEN}
-      <p>Welcome{{greeting_name}}, you're in.</p>
-      <p>The Montessori Adolescent Collective is a collaborative online community
+    photo: "eggs",
+    html: `
+      <p ${TEXT}>Welcome{{greeting_name}}, you're in.</p>
+      <p ${TEXT}>The Montessori Adolescent Collective is a collaborative online community
       for all things third plane of development. Use the link below to sign in
       and set up your profile.</p>
-      <p style="margin:28px 0;"><a href="{{link}}" ${BTN}>Sign in to the Collective</a></p>
+      ${button("{{link}}", "Sign in to the Collective")}
       <p ${MUTED}>This link works once and expires in {{expires_in}}.
-      You can always request a fresh one at {{site}}/collective/login/.</p>
+      You can always request a fresh one on the <a ${LINK} href="{{site}}/collective/login/">sign-in page</a>.</p>
       {{dues_note}}
       <p ${MUTED}>Please take a moment to read our
-      <a href="{{site}}/collective/guidelines/">community guidelines</a> before posting.</p>
-    </div>`,
+      <a ${LINK} href="{{site}}/collective/guidelines/">community guidelines</a> before posting.</p>`,
   },
 
   "member-login-link": {
@@ -39,13 +40,12 @@ export const EMAIL_TEMPLATES = {
     description: "Sent when a member requests a magic sign-in link.",
     vars: ["greeting_name", "link", "expires_in"],
     subject: "Your sign-in link for the Collective",
-    html: `${WRAP_OPEN}
-      <p>Hello{{greeting_name}},</p>
-      <p>Here is your sign-in link for the Montessori Adolescent Collective:</p>
-      <p style="margin:28px 0;"><a href="{{link}}" ${BTN}>Sign in to the Collective</a></p>
+    html: `
+      <p ${TEXT}>Hello{{greeting_name}},</p>
+      <p ${TEXT}>Here is your sign-in link for the Montessori Adolescent Collective:</p>
+      ${button("{{link}}", "Sign in to the Collective")}
       <p ${MUTED}>This link works once and expires in {{expires_in}}.
-      If you didn't ask to sign in, you can safely ignore this email.</p>
-    </div>`,
+      If you didn't ask to sign in, you can safely ignore this email.</p>`,
   },
 
   "member-comped-welcome": {
@@ -54,26 +54,26 @@ export const EMAIL_TEMPLATES = {
       "Sent when an organiser adds someone by hand from Guru → Collective. Explains what the Collective is, that their membership is a gift with no dues, and carries their first sign-in link.",
     vars: ["greeting_name", "link", "expires_in", "site"],
     subject: "You have a place in the Montessori Adolescent Collective",
-    html: `${WRAP_OPEN}
-      <p>Hello{{greeting_name}},</p>
-      <p>You have been given a place in the <strong>Montessori Adolescent
+    photo: "eggs",
+    html: `
+      <p ${TEXT}>Hello{{greeting_name}},</p>
+      <p ${TEXT}>You have been given a place in the <strong>Montessori Adolescent
       Collective</strong>, a collaborative online community connecting Third
       Plane practitioners worldwide.</p>
-      <p>Inside you will find a board for asking questions and sharing work,
+      <p ${TEXT}>Inside you will find a board for asking questions and sharing work,
       monthly gatherings, a shared library of documents and photographs, and a
       directory of practitioners open to exchanges and pen pal programmes.</p>
-      <p><strong>Your membership is a gift.</strong> There are no dues to pay,
+      <p ${TEXT}><strong>Your membership is a gift.</strong> There are no dues to pay,
       nothing to set up, and nothing that will expire. Use the link below to
       sign in and set up your profile.</p>
-      <p style="margin:28px 0;"><a href="{{link}}" ${BTN}>Sign in to the Collective</a></p>
+      ${button("{{link}}", "Sign in to the Collective")}
       <p ${MUTED}>This link works once and expires in {{expires_in}}.
-      You can always request a fresh one at {{site}}/collective/login/. There are
+      You can always request a fresh one on the <a ${LINK} href="{{site}}/collective/login/">sign-in page</a>. There are
       no passwords: we email you a link each time, or you can set a password once
       you are inside.</p>
       <p ${MUTED}>Please take a moment to read our
-      <a href="{{site}}/collective/guidelines/">community guidelines</a> before
-      posting. They are short, and everyone agrees to them on the way in.</p>
-    </div>`,
+      <a ${LINK} href="{{site}}/collective/guidelines/">community guidelines</a> before
+      posting. They are short, and everyone agrees to them on the way in.</p>`,
   },
 
   "event-rsvp": {
@@ -82,14 +82,13 @@ export const EMAIL_TEMPLATES = {
       "Sent when a member RSVPs to a gathering. Carries the joining link when the event has one, and promises it by email when it does not.",
     vars: ["greeting_name", "event_title", "event_when", "site"],
     subject: "You're coming to {{event_title}}",
-    html: `${WRAP_OPEN}
-      <p>Hello{{greeting_name}},</p>
-      <p>You're on the list for <strong>{{event_title}}</strong>. Here are the details:</p>
+    html: `
+      <p ${TEXT}>Hello{{greeting_name}},</p>
+      <p ${TEXT}>You're on the list for <strong>{{event_title}}</strong>. Here are the details:</p>
       {{when_block}}
       {{join_block}}
       <p ${MUTED}>Changed your mind? You can take your name off the list on the
-      <a href="{{site}}/collective/events/">Events page</a>, any time.</p>
-    </div>`,
+      <a ${LINK} href="{{site}}/collective/events/">Events page</a>, any time.</p>`,
   },
 
   "member-new-message": {
@@ -98,14 +97,13 @@ export const EMAIL_TEMPLATES = {
       "Sent when a member receives a direct message. A message from an admin (Jarin) always sends one. Between members, only for a new conversation, or when they had already read everything before it, so a back-and-forth doesn't email every line. The button opens that conversation.",
     vars: ["greeting_name", "sender_name", "excerpt", "link", "site"],
     subject: "{{sender_name}} sent you a message",
-    html: `${WRAP_OPEN}
-      <p>Hello{{greeting_name}},</p>
-      <p><strong>{{sender_name}}</strong> sent you a message in the Collective:</p>
-      <p style="border-left:3px solid #d0905b;padding-left:14px;color:#5c4a3a;">{{excerpt}}</p>
-      <p style="margin:28px 0;"><a href="{{link}}" ${BTN}>Read and reply</a></p>
+    html: `
+      <p ${TEXT}>Hello{{greeting_name}},</p>
+      <p ${TEXT}><strong>{{sender_name}}</strong> sent you a message in the Collective:</p>
+      ${highlight("{{excerpt}}")}
+      ${button("{{link}}", "Read and reply")}
       <p ${MUTED}>Replies happen in the Collective, not by email. This address
-      isn't monitored for conversations between members.</p>
-    </div>`,
+      isn't monitored for conversations between members.</p>`,
   },
 
   "member-login-suspended": {
@@ -114,11 +112,10 @@ export const EMAIL_TEMPLATES = {
       "Sent instead of a sign-in link when the membership is suspended.",
     vars: [],
     subject: "About your Collective membership",
-    html: `${WRAP_OPEN}
-      <p>Your membership in the Montessori Adolescent Collective is currently paused,
+    html: `
+      <p ${TEXT}>Your membership in the Montessori Adolescent Collective is currently paused,
       so we weren't able to send a sign-in link.</p>
-      <p>If you think this is a mistake, please reply to this email and we'll sort it out.</p>
-    </div>`,
+      <p ${TEXT}>If you think this is a mistake, please reply to this email and we'll sort it out.</p>`,
   },
 
   "member-login-not-member": {
@@ -127,13 +124,12 @@ export const EMAIL_TEMPLATES = {
       "Sent when someone who isn't a member asks for a sign-in link, so a typo doesn't leave them waiting forever.",
     vars: ["site"],
     subject: "Joining the Montessori Adolescent Collective",
-    html: `${WRAP_OPEN}
-      <p>Someone (hopefully you) asked for a sign-in link for the Montessori
+    html: `
+      <p ${TEXT}>Someone (hopefully you) asked for a sign-in link for the Montessori
       Adolescent Collective using this address, but it isn't a member yet.</p>
-      <p style="margin:28px 0;"><a href="{{site}}/collective/" ${BTN}>See what the Collective is</a></p>
+      ${button("{{site}}/collective/", "See what the Collective is")}
       <p ${MUTED}>If you joined with a different email address,
-      try requesting a link with that one instead.</p>
-    </div>`,
+      try requesting a link with that one instead.</p>`,
   },
 
   "admin-login-link": {
@@ -142,12 +138,11 @@ export const EMAIL_TEMPLATES = {
       'Sent when an admin clicks "Send login link" in Guru for a member.',
     vars: ["greeting_name", "link", "expires_in", "site"],
     subject: "Your sign-in link for the Collective",
-    html: `${WRAP_OPEN}
-      <p>Hello{{greeting_name}}, here's a fresh sign-in link:</p>
-      <p style="margin:28px 0;"><a href="{{link}}" ${BTN}>Sign in to the Collective</a></p>
+    html: `
+      <p ${TEXT}>Hello{{greeting_name}}, here's a fresh sign-in link:</p>
+      ${button("{{link}}", "Sign in to the Collective")}
       <p ${MUTED}>This link works once and expires in {{expires_in}}.
-      You can always request another at {{site}}/collective/login/</p>
-    </div>`,
+      You can always request another on the <a ${LINK} href="{{site}}/collective/login/">sign-in page</a>.</p>`,
   },
 
   "recording-access-link": {
@@ -156,17 +151,17 @@ export const EMAIL_TEMPLATES = {
       "Sent when someone buys a webinar recording, and again whenever a buyer asks for a fresh link from the webinar's page.",
     vars: ["title", "link", "expires_in", "recording_page"],
     subject: "Your link to watch the webinar recording",
-    html: `${WRAP_OPEN}
-      <p>Hello,</p>
-      <p>Thank you for purchasing <strong>{{title}}</strong>. Here is your
+    brand: "site",
+    html: `
+      <p ${TEXT}>Hello,</p>
+      <p ${TEXT}>Thank you for purchasing <strong>{{title}}</strong>. Here is your
       personal link to watch it:</p>
-      <p style="margin:28px 0;"><a href="{{link}}" ${BTN}>Watch the recording</a></p>
+      ${button("{{link}}", "Watch the recording")}
       <p ${MUTED}>The link works for {{expires_in}}, and the device you open
       it on stays signed in. For a fresh link at any time, enter this email
-      address at {{recording_page}}</p>
+      address on <a ${LINK} href="{{recording_page}}">the webinar's page</a>.</p>
       <p ${MUTED}>This link is yours, so please keep it to yourself. If you
-      didn't ask for it, you can safely ignore this email.</p>
-    </div>`,
+      didn't ask for it, you can safely ignore this email.</p>`,
   },
 
   "subscriber-welcome": {
@@ -175,15 +170,14 @@ export const EMAIL_TEMPLATES = {
       "Sent when someone subscribes (or re-subscribes) to the newsletter. {{welcome_word}} is \"Welcome\" or \"Welcome back\".",
     vars: ["welcome_word", "first_name", "unsub_url", "site"],
     subject: "Welcome to Montessori for Adolescents",
-    html: `<!DOCTYPE html><html><body style="font-family: Georgia, serif; color: #3E312A; background: #FAF7F2; padding: 40px 20px; margin: 0;">
-<div style="max-width: 560px; margin: 0 auto;">
-  <h1 style="color: #3E312A; font-size: 24px; margin-bottom: 16px;">{{welcome_word}}, {{first_name}}!</h1>
-  <p style="line-height: 1.7; color: #5A4D42;">Thank you for subscribing to our newsletter. We'll share reflections, resources, and updates about bringing Montessori education to adolescents.</p>
-  <p style="line-height: 1.7; color: #5A4D42;">In the meantime, visit our <a href="{{site}}/blog/" style="color: #B8755D;">blog</a> for the latest posts.</p>
-  <p style="line-height: 1.7; color: #5A4D42;">Warmly,<br>The Montessori for Adolescents Team</p>
-  <hr style="border: none; border-top: 1px solid #E8E0D8; margin: 32px 0 16px;">
-  <p style="font-size: 12px; color: #9B8E82;"><a href="{{unsub_url}}" style="color: #9B8E82;">Unsubscribe</a></p>
-</div></body></html>`,
+    heading: "{{welcome_word}}, {{first_name}}!",
+    brand: "site",
+    photo: "garden",
+    footer: `<a href="{{unsub_url}}" ${LINK}>Unsubscribe</a>`,
+    html: `
+      <p ${TEXT}>Thank you for subscribing to our newsletter. We'll share reflections, resources, and updates about bringing Montessori education to adolescents.</p>
+      <p ${TEXT}>In the meantime, visit our <a href="{{site}}/blog/" ${LINK}>blog</a> for the latest posts.</p>
+      <p ${TEXT}>Warmly,<br>The Montessori for Adolescents Team</p>`,
   },
 };
 
@@ -193,11 +187,28 @@ function escapeHtml(s) {
   })[c]);
 }
 
+/** How a template is dressed: title, logo, photo and footer. */
+export function templateLook(key) {
+  const { heading = "", brand = "collective", photo = "", footer = "" } = EMAIL_TEMPLATES[key];
+  return { heading, brand, photo, footer };
+}
+
+// Templates edited before the clay look carry the old purple in their styles.
+const OLD_COLOURS = { "#3f265b": COLOURS.chocolate, "#6b5b7d": COLOURS.muted };
+const recolour = (html) => html.replace(/#3f265b|#6b5b7d/gi, (c) => OLD_COLOURS[c.toLowerCase()]);
+
+/** Put a template's words into the layout, unless it is already a full page. */
+export function dress(html, subject, look) {
+  if (/<html[\s>]/i.test(html)) return html;
+  return emailLayout({ ...look, heading: look?.heading || subject, body: recolour(html) });
+}
+
 // Fetch the template for `key`: the D1 override if one exists, else the
 // coded default. Never throws — email must not break sign-in.
 export async function getTemplate(env, key) {
   const def = EMAIL_TEMPLATES[key];
   if (!def) throw new Error(`Unknown email template: ${key}`);
+  const look = templateLook(key);
   try {
     const row = await env.SITE_DB.prepare(
       "SELECT subject, html FROM email_templates WHERE key = ?"
@@ -205,12 +216,12 @@ export async function getTemplate(env, key) {
       .bind(key)
       .first();
     if (row?.subject && row?.html) {
-      return { subject: row.subject, html: row.html, overridden: true };
+      return { subject: row.subject, html: row.html, look, overridden: true };
     }
   } catch {
     // Table missing or unreadable: fall through to the default.
   }
-  return { subject: def.subject, html: def.html, overridden: false };
+  return { subject: def.subject, html: def.html, look, overridden: false };
 }
 
 // Replace {{placeholders}}. Values are escaped; a value under `htmlVars`
@@ -222,7 +233,7 @@ export function renderTemplate(tpl, vars = {}, htmlVars = {}) {
       if (name in vars) return escapeHtml(String(vars[name] ?? ""));
       return "";
     });
-  return { subject: sub(tpl.subject), html: sub(tpl.html) };
+  return { subject: sub(tpl.subject), html: sub(dress(tpl.html, tpl.subject, tpl.look)) };
 }
 
 // Convenience: " Jarin" (leading space) or "" — for "Hello{{greeting_name}},"

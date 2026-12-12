@@ -124,7 +124,7 @@ export function inviteForEmail(event) {
   if (!ics || !google) return { calendarBlock: "", attachments: undefined };
 
   return {
-    calendarBlock: calendarBlock(google, { text: "#6b5b7d", link: "#3f265b" }),
+    calendarBlock: calendarBlock(google, { text: "#6e5d50", link: "#96552b" }),
     // No content type given: Resend derives text/calendar from ".ics",
     // which is the documented path and one less thing for it to refuse.
     attachments: [{ filename: icsFilename(event), content: toBase64(ics) }],

@@ -12,7 +12,14 @@ var SYSMAIL_SAMPLE = {
   unsub_url: "https://montessoriforadolescents.com/api/unsubscribe?email=example",
   expires_in: "24 hours",
   site: "https://montessoriforadolescents.com",
-  dues_note: '<p style="color:#6b5b7d;font-size:14px;">Your dues renew monthly.</p>',
+  title: "An Overview of the Montessori Adolescent Environment",
+  recording_page: "https://montessoriforadolescents.com/webinars/adolescent-environment-overview/",
+  sender_name: "Jarin",
+  excerpt: "Would you share this at our next gathering?",
+  event_title: "the next gathering",
+  when_block: "<p>(The date and time go here.)</p>",
+  join_block: "<p>(The joining link and calendar links go here.)</p>",
+  dues_note: '<p style="color:#6e5d50;font-size:14px;margin:0 0 12px;">Your dues renew monthly.</p>',
 };
 
 async function sysmailLoad() {
@@ -62,7 +69,15 @@ function sysmailCloseEditor() {
 }
 
 function sysmailPreview() {
-  const html = document.getElementById("sysmail-html").value.replace(
+  const words = document.getElementById("sysmail-html").value;
+  const subject = document.getElementById("sysmail-subject").value;
+  // Words alone go inside the shared layout; a complete page is sent as it is.
+  const page = /<html[\s>]/i.test(words) || !_sysmailCurrent?.frame
+    ? words
+    : _sysmailCurrent.frame
+        .replace("[[subject]]", () => subject)
+        .replace("[[body]]", () => words);
+  const html = page.replace(
     /\{\{\s*([a-z0-9_]+)\s*\}\}/gi,
     (_, name) => SYSMAIL_SAMPLE[name] ?? ""
   );

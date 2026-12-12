@@ -5,7 +5,7 @@
 // DELETE /api/email-templates            — { key } remove the override (restore default)
 
 import { requireAdminStrict } from "../lib/auth.js";
-import { EMAIL_TEMPLATES, getTemplate } from "../lib/email-templates.js";
+import { EMAIL_TEMPLATES, dress, getTemplate } from "../lib/email-templates.js";
 
 export async function onRequestGet(context) {
   const authErr = requireAdminStrict(context);
@@ -25,6 +25,8 @@ export async function onRequestGet(context) {
       overridden: current.overridden,
       default_subject: def.subject,
       default_html: def.html,
+      // What surrounds the words when sent, so Guru can preview the real thing.
+      frame: dress("[[body]]", "[[subject]]", current.look),
     });
   }
   return Response.json({ templates });
