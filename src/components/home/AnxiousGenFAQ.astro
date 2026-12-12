@@ -5,7 +5,6 @@
   <div class="container">
 
     <div class="faq-header">
-      <p class="faq-eyebrow">Why It Matters</p>
       <h2 class="faq-title">Why Montessori for Adolescents Matters Now</h2>
       <p class="faq-intro">
         Recent research paints a clear picture: adolescent mental health has declined significantly
@@ -147,38 +146,17 @@
 
   /* Header */
   .faq-header {
-    max-width: 640px;
+    max-width: 760px;
     margin-bottom: var(--space-3xl);
-  }
-
-  .faq-eyebrow {
-    font-family: var(--font-body);
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: rgba(208, 144, 91, 0.85);
-    margin-bottom: var(--space-md);
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .faq-eyebrow::before {
-    content: '';
-    display: inline-block;
-    width: 24px;
-    height: 0.5px;
-    background: #d0905b;
-    flex-shrink: 0;
   }
 
   .faq-title {
     font-family: 'Georgia Pro', Georgia, 'Times New Roman', serif;
-    font-size: clamp(1.6rem, 3vw, 2.4rem);
+    font-size: clamp(2.4rem, 4.2vw, 3.75rem);
     font-weight: 300;
     color: var(--color-earth-dark);
-    line-height: 1.25;
+    line-height: 1.08;
+    letter-spacing: -0.025em;
     margin-bottom: var(--space-lg);
   }
 
@@ -221,9 +199,10 @@
 
   .stat-number {
     font-family: 'Georgia Pro', Georgia, serif;
-    font-size: clamp(2rem, 3.5vw, 3rem);
-    font-weight: 300;
-    color: #d0905b;
+    font-size: clamp(3rem, 5.5vw, 5rem);
+    font-weight: 400;
+    letter-spacing: -0.03em;
+    color: var(--color-earth-dark);
     line-height: 1;
   }
 
@@ -269,7 +248,7 @@
   .faq-question::marker { display: none; content: ''; }
 
   .faq-question:hover {
-    color: #d0905b;
+    color: #96552b;
   }
 
   .faq-icon {

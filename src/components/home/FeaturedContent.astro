@@ -1,110 +1,129 @@
 ---
-import Card from '../shared/Card.astro';
-
 const features = [
   {
-    tag: 'Community',
-    title: 'An Online Community for Adolescent Guides',
-    description: 'The Montessori Adolescent Collective is a collaborative online community for Third Plane Practitioners to connect worldwide. We support one another through a shared resource library, community, and partnerships between our schools.',
+    title: 'Find your people',
+    description: 'The Montessori Adolescent Collective: an online community and shared library for adolescent guides.',
     href: '/collective/',
+    image: '/images/landing-photo-3.jpg',
+    alt: 'Two people turning soil beside a red barn',
+    position: '35% 50%',
   },
   {
-    tag: 'Guidance',
-    title: 'Consulting, Webinars and Wellness Presentations',
-    description: 'We offer Montessori adolescent guidance through school consulting, live webinars, Wellness Presentations for your students, and downloadable resources.',
+    title: 'Build your program',
+    description: 'School consulting, live webinars, downloads, and Wellness Presentations for your students.',
     href: '/guidance/',
+    image: '/images/carousel/img-03.jpg',
+    alt: 'A garden courtyard with a stone path and an outdoor chalkboard',
+    position: '50% 50%',
   },
   {
-    tag: 'Access',
-    title: 'Fundraising for Under-Resourced Communities',
-    description: 'Through fundraising, we provide resources and support to adults working with adolescents worldwide. Our goal is to support teachers in creating environments where adolescents can thrive.',
+    title: 'Open the door',
+    description: 'Fundraising to support adults working with adolescents in under-resourced communities.',
     href: '/access/',
+    image: '/images/guidance-photo-1.jpg',
+    alt: 'A school garden in bloom with raised beds',
+    position: '70% 60%',
   },
 ];
 ---
 
 <section class="featured">
   <div class="container">
-    <div class="featured-badges">
-      <span class="featured-badge">AMI 12–18 Trained</span>
-      <span class="featured-badge">Global Support</span>
-    </div>
-    <div class="featured-header">
-      <p class="featured-eyebrow">What We Do</p>
-    </div>
+    <h2 class="featured-title">Three ways we can help.</h2>
     <div class="featured-grid">
-      {features.map((feature) => (
-        <Card
-          tag={feature.tag}
-          title={feature.title}
-          description={feature.description}
-          href={feature.href}
-        />
+      {features.map((f) => (
+        <a class="feature" href={f.href}>
+          <img
+            class="feature-photo"
+            src={f.image}
+            alt={f.alt}
+            width="1200"
+            height="900"
+            loading="lazy"
+            style={`object-position: ${f.position}`}
+          />
+          <h3 class="feature-title">{f.title} <span aria-hidden="true">&rarr;</span></h3>
+          <p class="feature-text">{f.description}</p>
+        </a>
       ))}
     </div>
   </div>
 </section>
 
 <style>
-  /* A chocolate band so the white cards read as cards, the way they do on
-     the School Consulting page. That page was terracotta and cream throughout,
-     with nothing to break the run. */
   .featured {
-    background: var(--color-earth-dark);
-    padding-block: var(--space-3xl);
+    padding-block: var(--space-4xl);
   }
 
-  .featured-badges {
-    display: flex;
-    justify-content: center;
-    gap: var(--space-md);
+  .featured .container {
+    max-width: var(--max-width-wide);
+  }
+
+  .featured-title {
+    font-size: clamp(2.4rem, 4.2vw, 3.75rem);
+    font-weight: 400;
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    color: var(--color-earth-dark);
     margin-bottom: var(--space-2xl);
-  }
-
-  .featured-badge {
-    display: inline-flex;
-    align-items: center;
-    padding: 10px 20px;
-    border: 1px solid var(--color-terracotta);
-    border-radius: 999px;
-    background: transparent;
-    font-family: var(--font-body);
-    font-size: 13px;
-    font-weight: 500;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    /* Cream on chocolate is 10:1; --color-earth would be 1.9. */
-    color: var(--color-cream);
-  }
-
-  .featured-header {
-    margin-bottom: var(--space-2xl);
-  }
-
-  .featured-eyebrow {
-    font-family: var(--font-body);
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: var(--color-terracotta);
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .featured-eyebrow::before {
-    content: '';
-    display: inline-block;
-    width: 24px;
-    height: 0.5px;
-    background: #d0905b;
-    flex-shrink: 0;
   }
 
   .featured-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: var(--space-2xl);
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-xl);
+  }
+
+  .feature,
+  .feature:hover {
+    color: var(--color-earth-dark);
+  }
+
+  .feature-photo {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 7 / 6;
+    object-fit: cover;
+    border-radius: 999px 999px 0 0;
+  }
+
+  .feature-title {
+    font-size: clamp(1.6rem, 2.4vw, 2.1rem);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    color: var(--color-earth-dark);
+    margin: var(--space-lg) 0 var(--space-sm);
+  }
+
+  .feature-title span {
+    display: inline-block;
+    transition: transform var(--transition-base);
+  }
+
+  .feature:hover .feature-title span {
+    transform: translateX(6px);
+  }
+
+  .feature:focus-visible {
+    outline: 3px solid var(--color-earth-dark);
+    outline-offset: 6px;
+  }
+
+  .feature-text {
+    font-size: var(--text-lg);
+    line-height: 1.5;
+    color: var(--color-text);
+  }
+
+  @media (max-width: 768px) {
+    .featured { padding-block: var(--space-3xl); }
+    .featured-grid {
+      grid-template-columns: 1fr;
+      gap: var(--space-2xl);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .feature-title span { transition: none; }
   }
 </style>

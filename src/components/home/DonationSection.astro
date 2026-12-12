@@ -4,7 +4,6 @@ import DonateButton from '../shared/DonateButton.astro';
 
 <section class="donation-section">
   <div class="container donation-inner">
-    <p class="donation-eyebrow">Support Access</p>
     <h2 class="donation-title">Adolescents Need These Environments</h2>
     <div class="donation-action">
       <DonateButton label="Support Our Work" />
@@ -14,12 +13,7 @@ import DonateButton from '../shared/DonateButton.astro';
 
 <style>
   .donation-section {
-    background: linear-gradient(
-      135deg,
-      #190c28 0%,
-      #2e1445 45%,
-      #3d1f5a 100%
-    );
+    background: var(--color-earth-dark);
     padding-block: var(--space-4xl);
   }
 
@@ -32,60 +26,28 @@ import DonateButton from '../shared/DonateButton.astro';
     to   { opacity: 1; transform: translateY(0); }
   }
 
-  .donation-eyebrow {
-    font-family: var(--font-body);
-    font-size: 11px;
-    font-weight: 400;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: rgba(250, 247, 242, 0.55);
-    margin-bottom: var(--space-md);
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .donation-eyebrow::before {
-    content: '';
-    display: inline-block;
-    width: 28px;
-    height: 0.5px;
-    background: #d0905b;
-    flex-shrink: 0;
-  }
-
   .donation-title {
     font-family: 'Georgia Pro', Georgia, 'Times New Roman', serif;
-    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-size: clamp(2.4rem, 4.8vw, 4.25rem);
     font-weight: 300;
-    color: #ffffff;
-    line-height: 1.2;
-    letter-spacing: -0.01em;
+    color: var(--color-terracotta);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    max-width: 13em;
     margin-bottom: var(--space-xl);
   }
 
-
   .donation-action :global(.donate-button) {
-    background: transparent;
-    border: 0.5px solid rgba(208, 144, 91, 0.7);
-    color: #d0905b;
-    border-radius: 2px;
-    font-size: 0.7rem;
-    letter-spacing: 0.15em;
-    padding: 0.65rem 2rem;
-    transition: background 0.25s, border-color 0.25s, color 0.25s;
-    text-transform: uppercase;
+    padding: 1.1rem 2.1rem;
+    border-radius: 999px;
+    background: var(--color-terracotta);
+    color: var(--color-earth-dark);
+    font-size: var(--text-lg);
+    font-weight: 600;
   }
 
   .donation-action :global(.donate-button:hover) {
-    background: rgba(208, 144, 91, 0.12);
-    border-color: #d0905b;
-    color: #e8a878;
-    transform: none;
-    box-shadow: none;
-  }
-
-  .donation-action :global(.donate-icon) {
-    color: rgba(208, 144, 91, 0.8);
+    background: var(--color-terracotta-light);
+    color: var(--color-earth-dark);
   }
 </style>

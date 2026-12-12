@@ -13,6 +13,7 @@ import NextSteps from '../components/shared/NextSteps.astro';
   title="Montessori for Adolescents | Erdkinder Guidance for Ages 12–18"
   description="Guidance, webinars, and a global community for Montessori adolescent educators, built by AMI 12–18 guides for the third plane of development."
 >
+  <div class="home">
   <HeroSection />
   <FeaturedContent />
 
@@ -41,7 +42,7 @@ import NextSteps from '../components/shared/NextSteps.astro';
   />
 
   <NextSteps
-    tone="chocolate"
+    tone="terracotta"
     title="Where to next"
     items={[
       { label: 'What is Montessori for Adolescents?', href: '/what-is-montessori-for-adolescents/', blurb: 'Education built for the third plane of development.' },
@@ -49,10 +50,35 @@ import NextSteps from '../components/shared/NextSteps.astro';
       { label: 'The Collective', href: '/collective/', blurb: 'A private community for adolescent practitioners.' },
     ]}
   />
+  </div>
 
 </BaseLayout>
 
 <style>
+  /* Shared components (carousel, quote) still ask for purple because other
+     pages use them. Inside the homepage those names mean chocolate and clay. */
+  .home {
+    background: #f6efe8;
+    --color-purple: var(--color-earth-dark);
+    --color-lavender: var(--color-terracotta);
+  }
+
+  /* Lavender is the occasional accent: one band on the page, with chocolate
+     text. Chocolate, not terracotta, for the name so it stays readable. */
+  .home :global(.quote-banner) {
+    background: #e4d2f8;
+  }
+
+  .home :global(.quote-author),
+  .home :global(.quote-source) {
+    color: var(--color-earth-dark);
+  }
+
+  /* The clay band runs straight into the chocolate footer. */
+  :global(body:has(.home) .site-footer) {
+    margin-top: 0;
+  }
+
   .carousel-section {
     margin-block: var(--space-3xl);
   }

@@ -2,96 +2,108 @@
 ---
 
 <section class="hero">
-  <div class="hero-overlay"></div>
-  <div class="container hero-content">
-
-    <div class="hero-left">
-      <h1 class="hero-title">Montessori for Adolescents</h1>
-      <p class="hero-subtitle">Practical Guidance and Resources to Bring Your Adolescent Community to Life</p>
-    </div>
-
-
+  <div class="hero-text">
+    <h1 class="hero-title">Give them real work.</h1>
+    <p class="hero-subtitle">
+      Guidance, resources and a worldwide community for the adults building
+      Montessori for ages 12–18.
+    </p>
+    <a class="hero-button" href="/collective/">Join the Collective</a>
+    <p class="hero-note">Led by AMI 12–18 trained guides</p>
   </div>
+  <img
+    class="hero-photo"
+    src="/images/carousel/img-11.jpg"
+    alt="Two hands holding fresh blue, green and brown eggs"
+    width="1200"
+    height="900"
+    fetchpriority="high"
+  />
 </section>
 
 <style>
   .hero {
-    position: relative;
-    overflow: hidden;
+    display: grid;
+    grid-template-columns: 57fr 43fr;
+    min-height: min(720px, calc(100svh - var(--header-height)));
+    background: var(--color-terracotta);
+  }
+
+  .hero-text {
     display: flex;
-    align-items: flex-end;
-    min-height: 580px;
-    padding-bottom: var(--space-4xl);
-    background-image: url('/images/home-poppies.jpg');
-    background-size: cover;
-    background-position: center center;
-  }
-
-  .hero-overlay {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      135deg,
-      rgba(25, 12, 40, 0.88) 0%,
-      rgba(25, 12, 40, 0.6) 55%,
-      rgba(25, 12, 40, 0.2) 100%
-    );
-  }
-
-  .hero-content {
-    position: relative;
-    z-index: 1;
-    width: 100%;
-  }
-
-  /* Left: title + subtitle */
-  .hero-left {
-    max-width: 680px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding: var(--space-3xl) var(--space-2xl) var(--space-3xl)
+      max(var(--space-lg), calc((100vw - var(--max-width-wide)) / 2 + var(--space-lg)));
   }
 
   .hero-title {
-    font-family: 'Georgia Pro', Georgia, 'Times New Roman', serif;
-    font-size: clamp(2.6rem, 6vw, 5rem);
-    color: #ffffff;
-    line-height: 1.1;
-    font-weight: 300;
-    letter-spacing: -0.01em;
-    margin-bottom: var(--space-lg);
-    animation: fadeUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+    font-size: clamp(3.75rem, 8.4vw, 8rem);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.035em;
+    color: var(--color-earth-dark);
+    max-width: 5.6em;
+    margin-bottom: var(--space-xl);
   }
 
   .hero-subtitle {
-    font-family: var(--font-body);
-    font-size: clamp(1.1rem, 2vw, 1.4rem);
-    font-weight: 300;
-    color: rgba(250, 247, 242, 0.7);
-    line-height: 1.6;
-    letter-spacing: 0.01em;
-    max-width: 520px;
-    animation: fadeUp 0.9s 0.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+    font-size: clamp(1.15rem, 1.6vw, 1.4rem);
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--color-earth-dark);
+    max-width: 540px;
+    margin-bottom: var(--space-xl);
   }
 
+  .hero-button {
+    padding: 1.1rem 2.1rem;
+    border-radius: 999px;
+    background: var(--color-earth-dark);
+    color: var(--color-cream);
+    font-size: var(--text-lg);
+    font-weight: 600;
+    transition: background-color var(--transition-fast);
+  }
 
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(14px); }
-    to   { opacity: 1; transform: translateY(0); }
+  .hero-button:hover {
+    background: #2c221d;
+    color: var(--color-white);
+  }
+
+  .hero-button:focus-visible {
+    outline: 3px solid var(--color-earth-dark);
+    outline-offset: 3px;
+  }
+
+  .hero-note {
+    margin-top: var(--space-lg);
+    font-weight: 500;
+    color: var(--color-earth-dark);
+  }
+
+  .hero-photo {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: cover;
+    object-position: 62% 50%;
+  }
+
+  @media (min-width: 769px) {
+    /* Let the words set the height; the photo fills whatever that is. */
+    .hero-photo { contain: size; }
   }
 
   @media (max-width: 768px) {
     .hero {
-      min-height: 440px;
-      padding-bottom: var(--space-3xl);
-      background-position: 70% center;
-    }
-
-    .hero-overlay {
-      background: rgba(25, 12, 40, 0.72);
-    }
-
-    .hero-content {
       grid-template-columns: 1fr;
-      gap: var(--space-2xl);
+      min-height: 0;
     }
 
+    .hero-text { padding: var(--space-2xl) var(--space-lg); }
+    .hero-title { font-size: clamp(3.5rem, 18.5vw, 6rem); }
+    .hero-photo { aspect-ratio: 1; height: auto; }
   }
 </style>
