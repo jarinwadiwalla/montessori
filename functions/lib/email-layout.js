@@ -50,7 +50,7 @@ const BRANDS = {
     `<td style="${SANS}font-size:16px;font-weight:700;color:${C.chocolate};">Montessori for Adolescents</td></tr></table>`,
 };
 
-const PHOTOS = { eggs: `${IMG}/eggs.jpg`, garden: `${IMG}/garden.jpg` };
+const PHOTOS = Object.fromEntries(["eggs", "garden", "harvest", "farm"].map((n) => [n, `${IMG}/${n}.jpg`]));
 
 /**
  * Wrap `body` in the shared look. `heading`, `body` and `footer` must
