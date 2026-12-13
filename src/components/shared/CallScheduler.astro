@@ -6,10 +6,10 @@
 // with schools in Malaysia, Spain, France and Mexico and a bare "9:00 am"
 // is how people miss calls.
 //
-// When Jarin moves to Mexico in December, change HOST_TZ and the two blocks
-// in SLOT_TIMES. Nothing else needs touching: the slots are resolved to
-// absolute instants at render time, so daylight saving on the visitor's side
-// is handled by the browser rather than by arithmetic here.
+// If Jarin moves again, change HOST_TZ, HOST_LABEL and SLOT_TIMES. To pause
+// calls, set OPENS_ON. Nothing else needs touching: the slots are resolved
+// to absolute instants at render time, so daylight saving on the visitor's
+// side is handled by the browser rather than by arithmetic here.
 
 interface Props {
   /** Where the booking is emailed from, for the subject line. */
@@ -19,15 +19,18 @@ interface Props {
 }
 const { about = 'School Consulting', variant = 'light' } = Astro.props;
 
-/** Jarin's timezone. Asia/Makassar is Bali: UTC+8, no daylight saving. */
-const HOST_TZ = 'Asia/Makassar';
+/** Jarin's timezone. Mexico City is UTC-6, no daylight saving since 2022. */
+const HOST_TZ = 'America/Mexico_City';
 /** A friendly name for that zone, shown next to her time. */
-const HOST_LABEL = 'Bali';
+const HOST_LABEL = 'Mexico';
 /** Days she takes calls, in HER timezone. 0 = Sunday, 2 = Tue, 4 = Thu. */
 const OPEN_WEEKDAYS = [2, 4];
-/** Start times in HER local time. An early block and an evening block: the
-    early one lands in the Americas' afternoon, the evening one in Europe's. */
-const SLOT_TIMES = ['06:00', '07:00', '20:00', '21:00'];
+/** No calls before this date, in HER timezone (YYYY-MM-DD). Set for the move
+    to Mexico, December 2026; a date in the past has no effect. */
+const OPENS_ON = '2026-12-20';
+/** Start times in HER local time. The morning pair is Europe's afternoon;
+    the 4 and 5 pm pair is early the next morning in Malaysia. */
+const SLOT_TIMES = ['09:00', '10:00', '16:00', '17:00'];
 const SLOT_MINUTES = 30;
 /** Don't offer anything sooner than this, so a booking is never a surprise. */
 const LEAD_DAYS = 2;
@@ -38,6 +41,7 @@ const config = {
   hostTz: HOST_TZ,
   hostLabel: HOST_LABEL,
   openWeekdays: OPEN_WEEKDAYS,
+  opensOn: OPENS_ON,
   slotTimes: SLOT_TIMES,
   slotMinutes: SLOT_MINUTES,
   leadDays: LEAD_DAYS,
@@ -168,7 +172,11 @@ const config = {
     // Walk forward day by day in Jarin's timezone, take the open weekdays,
     // and turn each of her local start times into an absolute instant.
     const now = Date.now();
-    const earliest = now + cfg.leadDays * 86400000;
+    const [oy, om, od] = cfg.opensOn.split('-').map(Number);
+    const earliest = Math.max(
+      now + cfg.leadDays * 86400000,
+      zonedToUtc(oy, om, od, 0, 0, cfg.hostTz),
+    );
     const slots = [];
     {
       const cursor = partsIn(now, cfg.hostTz);
@@ -189,8 +197,8 @@ const config = {
     }
 
     // Group by the VISITOR's calendar date, so the calendar they see is
-    // their own. A late-evening slot in Bali can be the previous day for
-    // someone in Mexico, and it should appear on the day they'd live it.
+    // their own. An afternoon slot in Mexico is already the next day for
+    // someone in Malaysia, and it should appear on the day they'd live it.
     const byDate = new Map();
     for (const ts of slots) {
       const p = partsIn(ts, visitorTz);
