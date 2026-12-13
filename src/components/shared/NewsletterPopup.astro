@@ -11,6 +11,8 @@
     <form id="popup-subscribe-form" class="popup-form">
       <input type="text" name="firstName" placeholder="First name" required class="popup-input" autocomplete="given-name" />
       <input type="email" name="email" placeholder="Email address" required class="popup-input" autocomplete="email" />
+      <!-- Left empty by people; bots fill every field. -->
+      <input type="text" name="website" tabindex="-1" autocomplete="off" class="bot-trap" aria-hidden="true" />
       <button type="submit" class="popup-btn">Subscribe</button>
     </form>
     <p class="popup-status" id="popup-status"></p>
@@ -102,6 +104,8 @@
           body: JSON.stringify({
             firstName: formData.get('firstName'),
             email: formData.get('email'),
+            website: formData.get('website') || '',
+            elapsed: Math.round(performance.now()),
           }),
         });
         const result = await response.json();

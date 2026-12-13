@@ -5,6 +5,8 @@
   <div class="subscribe-fields">
     <input type="text" name="firstName" placeholder="First name" required class="subscribe-input" />
     <input type="email" name="email" placeholder="Email address" required class="subscribe-input" />
+    <!-- Left empty by people; bots fill every field. -->
+    <input type="text" name="website" tabindex="-1" autocomplete="off" class="bot-trap" aria-hidden="true" />
     <button type="submit" class="subscribe-btn">Subscribe</button>
   </div>
   <p class="subscribe-status" id="subscribe-status"></p>
@@ -26,6 +28,8 @@
     const data = {
       firstName: formData.get('firstName'),
       email: formData.get('email'),
+      website: formData.get('website') || '',
+      elapsed: Math.round(performance.now()),
     };
 
     try {

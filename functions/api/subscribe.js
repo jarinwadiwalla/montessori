@@ -1,4 +1,6 @@
 import { getTemplate, renderTemplate } from "../lib/email-templates.js";
+import { guardSignup } from "../lib/signup-guard.js";
+
 async function hmacToken(email, secret) {
   const key = await crypto.subtle.importKey(
     "raw",
@@ -13,7 +15,13 @@ async function hmacToken(email, secret) {
 
 export async function onRequestPost(context) {
   const { env, request } = context;
-  const { firstName, lastName, email } = await request.json();
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return Response.json({ error: "Please try again." }, { status: 400 });
+  }
+  const { firstName, lastName, email } = body;
 
   if (!firstName || !email) {
     return Response.json({ error: "firstName and email are required" }, { status: 400 });
@@ -27,6 +35,9 @@ export async function onRequestPost(context) {
   if (!emailRegex.test(email)) {
     return Response.json({ error: "Invalid email address" }, { status: 400 });
   }
+
+  const stopped = await guardSignup(env, request, body);
+  if (stopped) return stopped;
 
   const normalizedEmail = email.toLowerCase().trim();
   const now = new Date().toISOString();
