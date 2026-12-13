@@ -14,6 +14,9 @@ import PortalNav from '../../components/collective/PortalNav.astro';
     <div id="main" hidden>
       <PortalNav active="meetings" />
 
+      <!-- Takes itself down on the date in data-until. -->
+      <p class="mt-notice" id="mt-notice" data-until="2027-02-01">No January Meeting, Happy Holidays!</p>
+
       <header class="portal-page-head">
         <h1>Meetings</h1>
         <p>We meet on the first Sunday of the month. Every meeting needs a host.</p>
@@ -63,6 +66,9 @@ import PortalNav from '../../components/collective/PortalNav.astro';
 <script>
   const $ = (id: string) => document.getElementById(id)!;
   let meetings: any = { upcoming: [], past: [] };
+
+  const notice = document.getElementById('mt-notice');
+  if (notice && Date.now() >= Date.parse(notice.dataset.until || '')) notice.hidden = true;
 
   function fail(msg: string) {
     const box = $('mt-error');
@@ -261,6 +267,20 @@ import PortalNav from '../../components/collective/PortalNav.astro';
     color: var(--color-terracotta-dark);
     margin-bottom: var(--space-lg);
   }
+
+  .mt-notice {
+    background: var(--color-lavender);
+    color: var(--color-earth-dark);
+    border-radius: var(--radius-lg);
+    padding: var(--space-md) var(--space-lg);
+    margin: 0 0 var(--space-xl);
+    text-align: center;
+    text-wrap: balance;
+    font-family: var(--font-heading);
+    font-size: var(--text-xl);
+    line-height: var(--leading-normal);
+  }
+  .mt-notice[hidden] { display: none; }
 
   /* --- the pinned meeting --- */
 
