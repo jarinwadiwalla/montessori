@@ -1,6 +1,6 @@
 ---
 title: "Work of the Heart: Wellness as the Foundation of Education"
-description: "Wellness as the Foundation of Education"
+description: "Lola Odessey Waters on why a happy, steady adolescent is the starting point for all learning, and what a ground of wellbeing makes possible."
 seoTitle: "Work of the Heart"
 seoDescription: "Why wellness is the foundation of adolescent education, and what a stable ground of wellbeing makes possible in a Montessori environment."
 author: "Lola Odessey Waters"

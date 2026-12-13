@@ -1,0 +1,43 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+---
+
+<PageLayout
+  title="Page Not Found"
+  description="This page could not be found."
+  heroTitle="Page Not Found"
+  heroSubtitle="The page you're looking for has moved or no longer exists."
+  noindex
+>
+  <div class="container container--narrow">
+    <section class="page-section notfound">
+      <p>Here are a few good places to start instead:</p>
+      <ul class="notfound-links">
+        <li><a href="/">Home</a></li>
+        <li><a href="/what-is-montessori-for-adolescents/">What is Montessori for Adolescents?</a></li>
+        <li><a href="/partnership/">School Consulting</a></li>
+        <li><a href="/resources/">Resources</a></li>
+        <li><a href="/blog/">Blog</a></li>
+        <li><a href="/contact/">Contact</a></li>
+      </ul>
+    </section>
+  </div>
+</PageLayout>
+
+<style>
+  .notfound {
+    text-align: center;
+  }
+  .notfound-links {
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem 1.5rem;
+  }
+  .notfound-links a {
+    font-weight: 500;
+  }
+</style>
