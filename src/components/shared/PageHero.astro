@@ -1,6 +1,6 @@
 ---
 // The banner at the top of a page, in the homepage's pattern: chocolate words
-// on solid clay with the photo beside them, so nothing is laid over a face.
+// on clay, with the photo melting into it from the right.
 // Without a photo it becomes a shorter clay band with the mark behind it.
 interface Props {
   title: string;
@@ -47,13 +47,14 @@ const size = title.length > 44 ? 'long' : title.length > 24 ? 'medium' : 'short'
     {ctaLabel && <a href={ctaHref} class="hero-cta">{ctaLabel}</a>}
   </div>
   {image ? (
-    <img
-      class="hero-photo"
-      src={image}
-      alt=""
-      style={`object-position: ${imagePosition}`}
-      fetchpriority="high"
-    />
+    <div class="hero-photo photo-fade">
+      <img
+        src={image}
+        alt=""
+        style={`object-position: ${imagePosition}`}
+        fetchpriority="high"
+      />
+    </div>
   ) : (
     <img class="hero-mark" src="/images/logo-chocolate.png" alt="" aria-hidden="true" />
   )}
@@ -68,9 +69,8 @@ const size = title.length > 44 ? 'long' : title.length > 24 ? 'medium' : 'short'
   }
 
   .page-hero--photo {
-    display: grid;
-    grid-template-columns: 57fr 43fr;
-    min-height: 460px;
+    display: flex;
+    min-height: 520px;
   }
 
   .hero-text {
@@ -136,15 +136,28 @@ const size = title.length > 44 ? 'long' : title.length > 24 ? 'medium' : 'short'
   }
 
   .hero-photo {
+    position: absolute;
+    inset: 0 0 0 36%;
+  }
+
+  .hero-photo img {
     width: 100%;
     height: 100%;
-    min-height: 0;
     object-fit: cover;
   }
 
+  /* Lifts black shadows to chocolate, so a dark photo fades cleanly. */
+  .hero-photo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--color-earth-dark);
+    mix-blend-mode: lighten;
+  }
+
   @media (min-width: 769px) {
-    /* Let the words set the height; the photo fills whatever that is. */
-    .hero-photo { contain: size; }
+    .page-hero--photo .hero-text { width: 50%; padding-right: 0; }
+    .hero-logo { max-width: min(560px, 36vw); }
     .page-hero:not(.page-hero--photo) .hero-text { max-width: 78%; }
   }
 
@@ -161,12 +174,12 @@ const size = title.length > 44 ? 'long' : title.length > 24 ? 'medium' : 'short'
 
   @media (max-width: 768px) {
     .page-hero--photo {
-      grid-template-columns: 1fr;
+      display: block;
       min-height: 0;
     }
 
     .hero-text { padding: var(--space-2xl) var(--space-md); }
-    .hero-photo { aspect-ratio: 4 / 3; height: auto; }
+    .hero-photo { position: relative; inset: auto; height: 84vw; margin-top: -17vw; }
     .hero-mark { width: 320px; right: -90px; }
   }
 </style>

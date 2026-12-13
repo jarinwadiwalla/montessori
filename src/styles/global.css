@@ -286,6 +286,25 @@ button {
   }
 }
 
+/* Banner photos melt into the clay behind them: from the left on a computer,
+   from the top on a phone, where the photo sits under the words. */
+.photo-fade {
+  --fade: transparent 0%, rgba(0, 0, 0, 0.05) 10%, rgba(0, 0, 0, 0.2) 22%,
+    rgba(0, 0, 0, 0.45) 34%, rgba(0, 0, 0, 0.72) 46%, rgba(0, 0, 0, 0.92) 58%, #000 68%;
+  -webkit-mask-image: linear-gradient(to right, var(--fade));
+  mask-image: linear-gradient(to right, var(--fade));
+}
+
+@media (max-width: 768px) {
+  .photo-fade {
+    /* Quicker than on a computer, so heads near the top are not lost. */
+    --fade: transparent 0%, rgba(0, 0, 0, 0.08) 6%, rgba(0, 0, 0, 0.3) 13%,
+      rgba(0, 0, 0, 0.62) 21%, rgba(0, 0, 0, 0.9) 30%, #000 37%;
+    -webkit-mask-image: linear-gradient(to bottom, var(--fade));
+    mask-image: linear-gradient(to bottom, var(--fade));
+  }
+}
+
 /* A field people never see; see functions/lib/signup-guard.js. */
 .bot-trap {
   position: absolute;
