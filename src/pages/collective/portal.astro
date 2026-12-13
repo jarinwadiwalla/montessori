@@ -1,6 +1,7 @@
 ---
 import PageLayout from '../../layouts/PageLayout.astro';
 import PortalNav from '../../components/collective/PortalNav.astro';
+import MemberNote from '../../components/collective/MemberNote.astro';
 ---
 
 <PageLayout
@@ -87,6 +88,8 @@ import PortalNav from '../../components/collective/PortalNav.astro';
     <!-- Main portal -->
     <div id="portal-main" hidden>
       <PortalNav active="board" />
+
+      <MemberNote />
 
       <header class="feed-masthead">
         <img class="masthead-mark" src="/images/logo-terracotta-mark.png" alt="" width="46" height="46" />

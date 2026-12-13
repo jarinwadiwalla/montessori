@@ -1,0 +1,32 @@
+---
+// A short note to members, shown at the top of the Collective's main page
+// and the Meetings page. Change the words and the date here and both pages
+// follow. It takes itself down at the start of SHOW_UNTIL (UTC), so nobody
+// has to remember to remove it.
+const NOTE = 'No January Meeting, Happy Holidays!';
+const SHOW_UNTIL = '2027-02-01';
+---
+
+<p class="member-note" data-until={SHOW_UNTIL}>{NOTE}</p>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.member-note').forEach((note) => {
+    if (Date.now() >= Date.parse(note.dataset.until || '')) note.hidden = true;
+  });
+</script>
+
+<style>
+  .member-note {
+    background: var(--color-lavender);
+    color: var(--color-earth-dark);
+    border-radius: var(--radius-lg);
+    padding: var(--space-md) var(--space-lg);
+    margin: 0 0 var(--space-xl);
+    text-align: center;
+    text-wrap: balance;
+    font-family: var(--font-heading);
+    font-size: var(--text-xl);
+    line-height: var(--leading-normal);
+  }
+  .member-note[hidden] { display: none; }
+</style>
