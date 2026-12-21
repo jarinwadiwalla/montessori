@@ -439,19 +439,16 @@ async function notifyAdmin(context, message, subject = "New Collective member") 
   const { env } = context;
   if (!env.RESEND_API_KEY || !env.ADMIN_EMAIL) return;
   context.waitUntil(
-    fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${env.RESEND_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
+    sendEmail(
+      env,
+      {
         from: "Montessori for Adolescents <newsletter@montessoriforadolescents.com>",
         to: [env.ADMIN_EMAIL],
         subject,
         html: `<div style="font-family:-apple-system,Segoe UI,sans-serif;font-size:16px;line-height:1.6;color:#3e312a;">${message}</div>`,
-      }),
-    }).catch(() => {})
+      },
+      { label: "admin-new-member" }
+    )
   );
 }
 

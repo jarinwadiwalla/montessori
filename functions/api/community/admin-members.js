@@ -232,19 +232,16 @@ async function sendLoginLink(context, id) {
     site: "https://montessoriforadolescents.com",
   });
 
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${env.RESEND_API_KEY}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
+  const res = await sendEmail(
+    env,
+    {
       from: "The Montessori Adolescent Collective <newsletter@montessoriforadolescents.com>",
       to: [member.email],
       subject: tpl.subject,
       html: tpl.html,
-    }),
-  });
+    },
+    { label: "admin-login-link" }
+  );
 
   if (!res.ok) {
     return Response.json({ error: "The email could not be sent" }, { status: 502 });

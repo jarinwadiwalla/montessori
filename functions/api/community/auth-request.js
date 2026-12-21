@@ -9,20 +9,16 @@ import {
   createLoginToken,
 } from "../../lib/community-auth.js";
 import { getTemplate, renderTemplate, greetingName } from "../../lib/email-templates.js";
+import { sendEmail } from "../../lib/send-email.js";
 
 const SITE = "https://montessoriforadolescents.com";
 const FROM = "Montessori Adolescent Collective <newsletter@montessoriforadolescents.com>";
 
-async function sendEmail(env, to, subject, html) {
-  if (!env.RESEND_API_KEY) return;
-  await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${env.RESEND_API_KEY}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ from: FROM, to: [to], subject, html }),
-  }).catch(() => {});
+// Every branch below sends something, and a member who never receives it
+// simply cannot get in. `label` is the template that was used, so a
+// failure can be told apart from the others in the record.
+async function send(env, to, subject, html, label) {
+  await sendEmail(env, { from: FROM, to: [to], subject, html }, { label });
 }
 
 export async function onRequestPost(context) {
@@ -74,16 +70,16 @@ export async function onRequestPost(context) {
       link,
       expires_in: expiresIn,
     });
-    context.waitUntil(sendEmail(env, email, tpl.subject, tpl.html));
+    context.waitUntil(send(env, email, tpl.subject, tpl.html, "member-login-link"));
   } else if (member && member.status === "suspended") {
     // Deliberately no sign-in link. Tell them how to reach a human.
     const tpl = renderTemplate(await getTemplate(env, "member-login-suspended"), {});
-    context.waitUntil(sendEmail(env, email, tpl.subject, tpl.html));
+    context.waitUntil(send(env, email, tpl.subject, tpl.html, "member-login-suspended"));
   } else {
     // Not a member. Send a friendly nudge rather than silence, so a
     // mistyped address doesn't leave someone waiting on a link forever.
     const tpl = renderTemplate(await getTemplate(env, "member-login-not-member"), { site: SITE });
-    context.waitUntil(sendEmail(env, email, tpl.subject, tpl.html));
+    context.waitUntil(send(env, email, tpl.subject, tpl.html, "member-login-not-member"));
   }
 
   // Identical response in every branch.

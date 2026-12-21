@@ -6,6 +6,7 @@
 
 import { getTemplate, renderTemplate, greetingName } from "./email-templates.js";
 import { inviteForEmail } from "./calendar.js";
+import { sendEmail } from "./send-email.js";
 import { button, highlight, COLOURS, MUTED, TEXT } from "./email-layout.js";
 
 const SITE = "https://montessoriforadolescents.com";
@@ -60,30 +61,26 @@ export async function sendRsvpEmail(env, member, event) {
     );
 
     const send = (withInvite) =>
-      fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${env.RESEND_API_KEY}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
+      sendEmail(
+        env,
+        {
           from: FROM,
           to: [member.email],
           subject,
           html,
           ...(withInvite && attachments ? { attachments } : {}),
-        }),
-      });
+        },
+        { label: "event-rsvp" }
+      );
 
     // The invite is a nicety; the confirmation is the point. If Resend
     // will not take the attachment, send the email without it rather than
     // not at all. The Google Calendar link in the body still works.
     let res = await send(true);
     if (!res.ok && attachments) {
-      console.error("rsvp confirmation refused with invite attached", res.status);
+      console.error("rsvp confirmation refused with invite attached, retrying plain");
       res = await send(false);
     }
-    if (!res.ok) console.error("rsvp confirmation not sent", res.status);
   } catch (err) {
     console.error("rsvp confirmation failed", err);
   }
@@ -163,12 +160,11 @@ export async function notifyAdminOfAnswer(env, { member, event, answer, previous
       `<p>So far: <strong>${yes}</strong> coming, <strong>${no}</strong> can't make it.</p>` +
       `<p style="color:#7a6a5c;font-size:14px;">Answered ${via === "email" ? "from the invite email" : "in the member portal"}. ` +
       `The full list is in Guru → Collective → Events → RSVPs.</p></div>`;
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: FROM, to: [env.ADMIN_EMAIL], subject, html }),
-    });
-    if (!res.ok) console.error("rsvp admin note not sent", res.status);
+    await sendEmail(
+      env,
+      { from: FROM, to: [env.ADMIN_EMAIL], subject, html },
+      { label: "admin-rsvp-note" }
+    );
   } catch (err) {
     console.error("rsvp admin note failed", err);
   }

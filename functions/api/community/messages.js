@@ -27,6 +27,7 @@ import {
   shouldEmailRecipient,
 } from "../../lib/community-messages.js";
 import { getTemplate, renderTemplate, greetingName } from "../../lib/email-templates.js";
+import { sendEmail } from "../../lib/send-email.js";
 
 const SITE = "https://montessoriforadolescents.com";
 const FROM = "The Collective <hello@montessoriforadolescents.com>";
@@ -293,14 +294,11 @@ async function notify(context, sender, recipient, body, conversationId) {
       site: SITE,
     });
 
-    await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${env.RESEND_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ from: FROM, to: [recipient.email], subject, html }),
-    });
+    await sendEmail(
+      env,
+      { from: FROM, to: [recipient.email], subject, html },
+      { label: "member-new-message" }
+    );
   } catch {
     // A failed notification must never fail the send.
   }

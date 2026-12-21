@@ -15,7 +15,7 @@ import {
 } from "../functions/lib/resend-webhooks.js";
 
 // A pretend Resend: holds a list of webhooks and answers the three calls.
-function fakeResend(initial = []) {
+function fakeResend(initial = [], { refusePatch = false } = {}) {
   const hooks = initial.map((h) => ({ status: "enabled", events: ["email.sent"], ...h }));
   const calls = [];
   const fetchImpl = async (url, init) => {
@@ -31,6 +31,13 @@ function fakeResend(initial = []) {
     if (init.method === "GET" && pathname.startsWith("/webhooks/")) {
       const hook = hooks.find((h) => h.id === pathname.split("/")[2]);
       return hook ? json({ object: "webhook", ...hook }) : json({ message: "not found" }, 404);
+    }
+    if (init.method === "PATCH" && pathname.startsWith("/webhooks/")) {
+      if (refusePatch) return json({ message: "This API key is restricted to sending" }, 401);
+      const hook = hooks.find((h) => h.id === pathname.split("/")[2]);
+      if (!hook) return json({ message: "not found" }, 404);
+      Object.assign(hook, JSON.parse(init.body));
+      return json({ object: "webhook", ...hook });
     }
     if (init.method === "POST" && pathname === "/webhooks") {
       const body = JSON.parse(init.body);
@@ -147,4 +154,82 @@ test("the verdict names the actual fault", () => {
   // never claim a connection nobody has confirmed.
   assert.equal(t({ webhooks: null, health: { lastReceivedAt: "2026-10-04T09:00:00Z" } }), "live");
   assert.equal(t({ webhooks: null, hasEnvSecret: true }), "unknown");
+});
+
+// ---- switching a disabled webhook back on -----------------------------
+//
+// Resend disables a webhook of its own accord after a run of failures.
+// Reconnect used only to read an existing webhook, so it reported success
+// and changed nothing, and delivery tracking stayed dead for weeks.
+
+test("a disabled webhook is switched back on, not merely read", async () => {
+  const env = { SITE_DB: createDb(), RESEND_API_KEY: "re_test" };
+  const resend = fakeResend([
+    { id: "wh_1", endpoint: WEBHOOK_ENDPOINT, signing_secret: "whsec_b2xk", status: "disabled" },
+  ]);
+
+  const result = await reconnectResendWebhook(env, resend.fetchImpl);
+
+  assert.equal(result.status, "enabled");
+  assert.equal(result.action, "repaired");
+  assert.equal(result.repairError, "");
+  assert.ok(resend.calls.includes("PATCH /webhooks/wh_1"), "it has to ask Resend to change it");
+  assert.equal(resend.hooks[0].status, "enabled", "and the change must have landed");
+});
+
+test("switching it on leaves its chosen events alone, and still reports the gaps", async () => {
+  const env = { SITE_DB: createDb(), RESEND_API_KEY: "re_test" };
+  const resend = fakeResend([
+    { id: "wh_1", endpoint: WEBHOOK_ENDPOINT, signing_secret: "whsec_b2xk", status: "disabled",
+      events: ["email.sent", "email.delivered"] },
+  ]);
+
+  const result = await reconnectResendWebhook(env, resend.fetchImpl);
+
+  assert.equal(result.status, "enabled");
+  assert.deepEqual(resend.hooks[0].events, ["email.sent", "email.delivered"], "events untouched");
+  assert.ok(result.missingEvents.includes("email.failed"), "a gap is named, not silently filled");
+});
+
+test("an enabled webhook missing events is reported, never quietly rewritten", async () => {
+  const env = { SITE_DB: createDb(), RESEND_API_KEY: "re_test" };
+  const resend = fakeResend([
+    { id: "wh_1", endpoint: WEBHOOK_ENDPOINT, signing_secret: "whsec_b2xk", status: "enabled",
+      events: ["email.sent"] },
+  ]);
+
+  const result = await reconnectResendWebhook(env, resend.fetchImpl);
+
+  assert.equal(result.action, "adopted");
+  assert.ok(!resend.calls.some((c) => c.startsWith("PATCH")), "nothing to switch on");
+  assert.ok(result.missingEvents.includes("email.delivered"));
+});
+
+test("an already correct webhook is left alone, with no PATCH at all", async () => {
+  const env = { SITE_DB: createDb(), RESEND_API_KEY: "re_test" };
+  const resend = fakeResend([
+    { id: "wh_1", endpoint: WEBHOOK_ENDPOINT, signing_secret: "whsec_b2xk", status: "enabled",
+      events: [...WEBHOOK_EVENTS] },
+  ]);
+
+  const result = await reconnectResendWebhook(env, resend.fetchImpl);
+
+  assert.equal(result.action, "adopted");
+  assert.ok(!resend.calls.some((c) => c.startsWith("PATCH")), "nothing needed changing");
+});
+
+test("a send-only key cannot switch it on, and the summary says so plainly", async () => {
+  const env = { SITE_DB: createDb(), RESEND_API_KEY: "re_test" };
+  const resend = fakeResend(
+    [{ id: "wh_1", endpoint: WEBHOOK_ENDPOINT, signing_secret: "whsec_b2xk", status: "disabled" }],
+    { refusePatch: true }
+  );
+
+  const result = await reconnectResendWebhook(env, resend.fetchImpl);
+
+  // The secret was still worth adopting, so this must not throw.
+  assert.equal(result.action, "adopted");
+  assert.equal(result.status, "disabled", "never claim it is on when it is not");
+  assert.match(result.repairError, /restricted to sending/);
+  assert.equal((await readWebhookConfig(env)).signingSecret, "whsec_b2xk");
 });

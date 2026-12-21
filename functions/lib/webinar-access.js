@@ -15,6 +15,7 @@
 
 import { generateToken, hashToken, normalizeEmail } from "./community-auth.js";
 import { getTemplate, renderTemplate } from "./email-templates.js";
+import { sendEmail } from "./send-email.js";
 
 const SITE = "https://montessoriforadolescents.com";
 const FROM = "Montessori for Adolescents <newsletter@montessoriforadolescents.com>";
@@ -259,13 +260,10 @@ export async function sendAccessLink(context, recording, email, ip = "") {
   });
 
   context.waitUntil(
-    fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${env.RESEND_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ from: FROM, to: [email], subject: tpl.subject, html: tpl.html }),
-    }).catch(() => {})
+    sendEmail(
+      env,
+      { from: FROM, to: [email], subject: tpl.subject, html: tpl.html },
+      { label: "recording-access-link" }
+    )
   );
 }

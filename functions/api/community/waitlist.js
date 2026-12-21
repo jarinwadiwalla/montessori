@@ -9,6 +9,7 @@
 // asked to hear when the Collective opens, not to join the newsletter.
 
 import { normalizeEmail, isValidEmail } from "../../lib/community-auth.js";
+import { sendEmail } from "../../lib/send-email.js";
 
 export async function onRequestPost(context) {
   const { env, request } = context;
@@ -82,19 +83,16 @@ export async function onRequestPost(context) {
   // Let Jarin know someone's waiting.
   if (env.RESEND_API_KEY && env.ADMIN_EMAIL) {
     context.waitUntil(
-      fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${env.RESEND_API_KEY}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
+      sendEmail(
+        env,
+        {
           from: "Montessori for Adolescents <newsletter@montessoriforadolescents.com>",
           to: [env.ADMIN_EMAIL],
           subject: "Someone joined the Collective waitlist",
           html: `<p><strong>${escapeHtml(email)}</strong> joined the Collective waitlist.</p>`,
-        }),
-      }).catch(() => {})
+        },
+        { label: "admin-waitlist" }
+      )
     );
   }
 

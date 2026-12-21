@@ -1,5 +1,6 @@
 import { getTemplate, renderTemplate } from "../lib/email-templates.js";
 import { guardSignup } from "../lib/signup-guard.js";
+import { sendEmail } from "../lib/send-email.js";
 
 async function hmacToken(email, secret) {
   const key = await crypto.subtle.importKey(
@@ -83,13 +84,9 @@ export async function onRequestPost(context) {
     const subject = isResub ? "Welcome back!" : tpl.subject;
 
     context.waitUntil(
-      fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${env.RESEND_API_KEY}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
+      sendEmail(
+        env,
+        {
           from: "Montessori for Adolescents <newsletter@montessoriforadolescents.com>",
           to: [normalizedEmail],
           subject,
@@ -98,26 +95,24 @@ export async function onRequestPost(context) {
             "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
           },
           html: tpl.html,
-        }),
-      }).catch(() => {})
+        },
+        { label: "subscriber-welcome" }
+      )
     );
 
     // Notify admin
     if (env.ADMIN_EMAIL) {
       context.waitUntil(
-        fetch("https://api.resend.com/emails", {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${env.RESEND_API_KEY}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
+        sendEmail(
+          env,
+          {
             from: "Montessori for Adolescents <newsletter@montessoriforadolescents.com>",
             to: [env.ADMIN_EMAIL],
             subject: `${isResub ? "Re-subscriber" : "New subscriber"}: ${firstName} ${lastName || ""}`.trim(),
             html: `<p><strong>${firstName} ${lastName || ""}</strong> (${normalizedEmail}) just ${isResub ? "re-subscribed" : "subscribed"}. Total active: ${count}.</p>`,
-          }),
-        }).catch(() => {})
+          },
+          { label: "admin-new-subscriber" }
+        )
       );
     }
   }

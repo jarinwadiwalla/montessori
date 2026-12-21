@@ -1,6 +1,7 @@
 import { requireAdmin } from "../lib/auth.js";
 import { emailLayout, highlight, LINK, TEXT } from "../lib/email-layout.js";
 import { esc } from "../lib/event-rsvp.js";
+import { sendEmail } from "../lib/send-email.js";
 
 async function md5Hash(str) {
   const data = new TextEncoder().encode(str.trim().toLowerCase());
@@ -131,22 +132,19 @@ export async function onRequestPost(context) {
     commentBody, notify_replies ? 1 : 0, ip, userAgent, now, now
   ).run();
 
-  // Send admin notification (fire and forget)
+  // Tell Jarin a comment is waiting. Not blocking, but no longer silent.
   if (env.RESEND_API_KEY && env.ADMIN_EMAIL) {
     context.waitUntil(
-      fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${env.RESEND_API_KEY}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
+      sendEmail(
+        env,
+        {
           from: "Montessori for Adolescents <newsletter@montessoriforadolescents.com>",
           to: [env.ADMIN_EMAIL],
           subject: `New comment on "${slug}" from ${author_name}`,
           html: `<p><strong>${author_name}</strong> (${author_email}) commented on <a href="https://montessoriforadolescents.com/blog/${slug}/">${slug}</a>:</p><blockquote>${commentBody}</blockquote><p><a href="https://montessoriforadolescents.com/guru/#comments">Moderate in Guru</a></p>`,
-        }),
-      }).catch(() => {})
+        },
+        { label: "admin-new-comment" }
+      )
     );
   }
 
@@ -187,13 +185,9 @@ export async function onRequestPut(context) {
 
       if (parent) {
         context.waitUntil(
-          fetch("https://api.resend.com/emails", {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${env.RESEND_API_KEY}`,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
+          sendEmail(
+            env,
+            {
               from: "Montessori for Adolescents <newsletter@montessoriforadolescents.com>",
               to: [parent.author_email],
               subject: `${comment.author_name} replied to your comment`,
@@ -203,8 +197,9 @@ export async function onRequestPut(context) {
                   `<p ${TEXT}><strong>${esc(comment.author_name)}</strong> replied to your comment on <a href="https://montessoriforadolescents.com/blog/${comment.slug}/#comment-${comment.id}" ${LINK}>this post</a>:</p>` +
                   highlight(esc(comment.body)),
               }),
-            }),
-          }).catch(() => {})
+            },
+            { label: "comment-reply" }
+          )
         );
       }
     }

@@ -9,6 +9,7 @@
 // of each other would both pass a check, and only one can have the call.
 
 import { inviteForCall } from "../lib/calendar.js";
+import { sendEmail } from "../lib/send-email.js";
 import { button, emailLayout, COLOURS, TEXT } from "../lib/email-layout.js";
 
 const FROM = "Montessori for Adolescents <newsletter@montessoriforadolescents.com>";
@@ -117,21 +118,17 @@ export async function onRequestPost(context) {
   const hostInvite = inviteForCall(booking, "host");
   const visitorInvite = inviteForCall(booking, "visitor");
 
-  const send = (payload, attachments) =>
-    fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify(attachments ? { ...payload, attachments } : payload),
-    });
+  const send = (payload, attachments, label) =>
+    sendEmail(env, attachments ? { ...payload, attachments } : payload, { label });
 
   // The invite is a nicety; the confirmation is the point. If Resend will
   // not take the attachment, send the email without it rather than not at
   // all. The Google Calendar link in the body still works.
-  const sendWithInvite = async (payload, invite) => {
-    let res = await send(payload, invite.attachments);
+  const sendWithInvite = async (payload, invite, label) => {
+    let res = await send(payload, invite.attachments, label);
     if (!res.ok && invite.attachments) {
-      console.error("book-call: refused with the invite attached", res.status);
-      res = await send(payload);
+      console.error("book-call: refused with the invite attached, retrying plain");
+      res = await send(payload, null, label);
     }
     return res;
   };
@@ -157,7 +154,7 @@ export async function onRequestPost(context) {
           ${meetLink ? `On Google Meet: <a href="${esc(meetLink)}" style="color:${COLOURS.link};">${esc(meetLink)}</a>` : "No Google Meet link is configured yet, so send one to them."}
           <br>Reply to this email to reach ${esc(name)}.
         </p>${hostInvite.calendarBlock}` }),
-    }, hostInvite),
+    }, hostInvite, "booking-host"),
     sendWithInvite({
       from: FROM,
       to: [email],
@@ -178,7 +175,7 @@ export async function onRequestPost(context) {
         ${visitorInvite.calendarBlock}
         <p ${TEXT}>If you need to move it or cancel, simply reply to this email.</p>
         <p ${TEXT}>Looking forward to speaking,<br>Jarin</p>` }),
-    }, visitorInvite),
+    }, visitorInvite, "booking-visitor"),
   ]);
 
   const emailed = results.every((r) => r.status === "fulfilled" && r.value.ok);

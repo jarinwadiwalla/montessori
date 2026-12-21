@@ -2,6 +2,7 @@
 // Lets a member flag a post or comment for Jarin to review.
 
 import { requireMember, generateId } from "../../lib/community-auth.js";
+import { sendEmail } from "../../lib/send-email.js";
 
 export async function onRequestPost(context) {
   const { member, response } = await requireMember(context);
@@ -61,21 +62,18 @@ export async function onRequestPost(context) {
 
   if (env.RESEND_API_KEY && env.ADMIN_EMAIL) {
     context.waitUntil(
-      fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${env.RESEND_API_KEY}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
+      sendEmail(
+        env,
+        {
           from: "Montessori for Adolescents <newsletter@montessoriforadolescents.com>",
           to: [env.ADMIN_EMAIL],
           subject: `Collective: a ${targetType} was reported`,
           html: `<p>A member reported a ${targetType} in the Collective.</p>
                  <p><strong>Reason given:</strong> ${escapeHtml(reason) || "(none)"}</p>
                  <p><a href="https://montessoriforadolescents.com/collective/portal/">Open the Collective</a></p>`,
-        }),
-      }).catch(() => {})
+        },
+        { label: "admin-report" }
+      )
     );
   }
 

@@ -164,6 +164,7 @@ export async function reconnectResendWebhook(env, fetchImpl) {
   let action;
   let events;
   let status;
+  let repairError = "";
 
   if (ours) {
     const detail = await resendCall(ctx, "GET", `/webhooks/${ours.id}`);
@@ -172,6 +173,31 @@ export async function reconnectResendWebhook(env, fetchImpl) {
     events = detail?.events || ours.events;
     status = detail?.status || ours.status;
     action = "adopted";
+
+    // Adopting used to mean reading, and only reading. A webhook Resend
+    // had switched off after a run of failures stayed switched off while
+    // this reported success, so delivery tracking looked repaired and
+    // nothing arrived. Switch it back on.
+    //
+    // Only the status. Which events a webhook listens for is someone's
+    // choice, possibly a deliberate one, so a missing event is still
+    // reported rather than quietly added.
+    if (status !== "enabled") {
+      try {
+        await resendCall(ctx, "PATCH", `/webhooks/${id}`, { status: "enabled" });
+        // Read it back rather than assume the change took. Assuming is
+        // what hid the problem in the first place.
+        const after = await resendCall(ctx, "GET", `/webhooks/${id}`);
+        events = after?.events || events;
+        status = after?.status || status;
+        action = "repaired";
+      } catch (err) {
+        // A key allowed to send but not to manage webhooks can read one
+        // and not change it. Keep the secret just adopted, and let the
+        // summary say why the rest did not happen.
+        repairError = err?.message || String(err);
+      }
+    }
   } else {
     const created = await resendCall(ctx, "POST", "/webhooks", {
       endpoint: WEBHOOK_ENDPOINT,
@@ -212,6 +238,7 @@ export async function reconnectResendWebhook(env, fetchImpl) {
     webhookId: id,
     status,
     events,
+    repairError,
     missingEvents: WEBHOOK_EVENTS.filter((e) => !events.includes(e)),
     others: existing.filter((w) => !w.isOurs).map(({ id: wid, endpoint, status: st }) => ({ id: wid, endpoint, status: st })),
   };
