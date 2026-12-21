@@ -16,6 +16,7 @@ import {
 import { ensureSubscriber } from "../../lib/community-list.js";
 import { ensureHandle } from "../../lib/community-mentions.js";
 import { getTemplate, renderTemplate, greetingName } from "../../lib/email-templates.js";
+import { sendEmail } from "../../lib/send-email.js";
 
 export async function onRequestGet(context) {
   const authErr = requireAdminStrict(context);
@@ -155,20 +156,17 @@ async function sendCompedWelcome(context, email, name) {
       site,
     });
 
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${env.RESEND_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
+    const { ok } = await sendEmail(
+      env,
+      {
         from: "The Montessori Adolescent Collective <newsletter@montessoriforadolescents.com>",
         to: [email],
         subject: tpl.subject,
         html: tpl.html,
-      }),
-    });
-    return res.ok;
+      },
+      { label: "member-comped-welcome" }
+    );
+    return ok;
   } catch {
     return false;
   }

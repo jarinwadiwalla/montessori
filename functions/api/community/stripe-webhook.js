@@ -19,6 +19,7 @@ import { classifyPayment, recordPayment } from "../../lib/payments.js";
 import { grantRecordingsForCheckout } from "../../lib/webinar-access.js";
 import { getTemplate, renderTemplate, greetingName } from "../../lib/email-templates.js";
 import { MUTED } from "../../lib/email-layout.js";
+import { sendEmail } from "../../lib/send-email.js";
 
 const SITE = "https://montessoriforadolescents.com";
 const TOLERANCE_SECONDS = 300;
@@ -415,20 +416,20 @@ async function sendWelcome(context, email, name, plan) {
     }
   );
 
+  // Still waitUntil, so a slow Resend never holds up Stripe's webhook,
+  // but sendEmail reads the answer and writes down what happened instead
+  // of dropping it on the floor.
   context.waitUntil(
-    fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${env.RESEND_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
+    sendEmail(
+      env,
+      {
         from: "The Montessori Adolescent Collective <newsletter@montessoriforadolescents.com>",
         to: [email],
         subject: tpl.subject,
         html: tpl.html,
-      }),
-    }).catch(() => {})
+      },
+      { label: "member-welcome" }
+    )
   );
 }
 
