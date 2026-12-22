@@ -64,6 +64,7 @@ import MemberNote from '../../components/collective/MemberNote.astro';
 </PageLayout>
 
 <script>
+  import { loginUrlFor } from '../../lib/collective-next.js';
   const $ = (id: string) => document.getElementById(id)!;
   let meetings: any = { upcoming: [], past: [] };
 
@@ -90,7 +91,7 @@ import MemberNote from '../../components/collective/MemberNote.astro';
 
   async function load() {
     const res = await fetch('/api/community/meetings');
-    if (res.status === 401) { window.location.href = '/collective/login/'; return; }
+    if (res.status === 401) { window.location.href = loginUrlFor(window.location.pathname + window.location.search); return; }
     if (!res.ok) { fail('Could not load the meetings.'); return; }
     meetings = await res.json();
     render();

@@ -138,6 +138,7 @@ import MemberNote from '../../components/collective/MemberNote.astro';
 </PageLayout>
 
 <script>
+  import { loginUrlFor } from '../../lib/collective-next.js';
   type Member = { id: string; name: string; avatar_url: string; bio?: string; role?: string };
 
   let me: Member | null = null;
@@ -274,7 +275,7 @@ import MemberNote from '../../components/collective/MemberNote.astro';
     const { data } = await api('/api/community/me');
 
     if (!data.signedIn) {
-      window.location.href = '/collective/login/';
+      window.location.href = loginUrlFor(window.location.pathname + window.location.search);
       return;
     }
 

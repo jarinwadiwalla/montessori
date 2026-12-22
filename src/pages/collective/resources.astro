@@ -113,11 +113,34 @@ const ACCEPT = '.pdf,.jpg,.jpeg,.png,.gif,.webp,.docx,.doc,.pptx,.ppt,.xlsx,.xls
 </PageLayout>
 
 <script>
+  import { loginUrlFor } from '../../lib/collective-next.js';
   const $ = (id: string) => document.getElementById(id)!;
 
   let folders: any[] = [];
   let openFolderId = '';   // '' means the folder grid
   let isAdmin = false;
+  let started = false;     // the first load is the one that reads the URL
+
+  // --- deep links -----------------------------------------------
+  //
+  // A folder is addressable as ?folder=<id>, so an email can send someone
+  // straight to it instead of to the grid. The address bar is kept in step
+  // with what is on screen, and opening a folder by hand is a history entry
+  // so Back returns to the grid rather than leaving the Collective.
+
+  function folderInUrl() {
+    return new URLSearchParams(window.location.search).get('folder') || '';
+  }
+
+  function syncUrl(id: string, push: boolean) {
+    const url = new URL(window.location.href);
+    if (id) url.searchParams.set('folder', id);
+    else url.searchParams.delete('folder');
+    const next = url.pathname + url.search;
+    if (next === window.location.pathname + window.location.search) return;
+    if (push) window.history.pushState({ folder: id }, '', next);
+    else window.history.replaceState({ folder: id }, '', next);
+  }
 
   const KIND_LABEL: Record<string, string> = {
     pdf: 'PDF',
@@ -186,7 +209,7 @@ const ACCEPT = '.pdf,.jpg,.jpeg,.png,.gif,.webp,.docx,.doc,.pptx,.ppt,.xlsx,.xls
       return;
     }
 
-    root.addEventListener('click', () => openGrid());
+    root.addEventListener('click', () => openGrid({ push: true }));
     crumbs.appendChild(root);
     crumbs.appendChild(el('span', 'crumb-sep', '/'));
 
@@ -213,10 +236,11 @@ const ACCEPT = '.pdf,.jpg,.jpeg,.png,.gif,.webp,.docx,.doc,.pptx,.ppt,.xlsx,.xls
 
   // --- grid of folders ------------------------------------------
 
-  function openGrid() {
+  function openGrid({ push = false } = {}) {
     openFolderId = '';
     $('folder-grid').hidden = false;
     $('file-table').hidden = true;
+    syncUrl('', push);
     renderBar();
     renderGrid();
   }
@@ -238,7 +262,7 @@ const ACCEPT = '.pdf,.jpg,.jpeg,.png,.gif,.webp,.docx,.doc,.pptx,.ppt,.xlsx,.xls
         el('span', 'tile-count', n === 1 ? '1 document' : `${n} documents`)
       );
 
-      tile.addEventListener('click', () => openFolder(f.id));
+      tile.addEventListener('click', () => openFolder(f.id, { push: true }));
 
       if (!isAdmin) {
         grid.appendChild(tile);
@@ -275,10 +299,11 @@ const ACCEPT = '.pdf,.jpg,.jpeg,.png,.gif,.webp,.docx,.doc,.pptx,.ppt,.xlsx,.xls
 
   // --- inside a folder ------------------------------------------
 
-  function openFolder(id: string) {
+  function openFolder(id: string, { push = false } = {}) {
     openFolderId = id;
     $('folder-grid').hidden = true;
     $('file-table').hidden = false;
+    syncUrl(id, push);
     renderBar();
     renderFiles();
   }
@@ -368,8 +393,25 @@ const ACCEPT = '.pdf,.jpg,.jpeg,.png,.gif,.webp,.docx,.doc,.pptx,.ppt,.xlsx,.xls
     folders = data.folders;
     isAdmin = !!data.is_admin;
 
+    // The very first load is the one that may have arrived from an email
+    // link, so it reads the address rather than the previous state.
+    let fromLink = '';
+    if (!started) {
+      started = true;
+      const wanted = folderInUrl();
+      if (wanted && folders.some((f: any) => f.id === wanted)) {
+        fromLink = wanted;
+      } else if (wanted) {
+        // A link to a folder that has since been renamed away or deleted.
+        // Say so plainly instead of showing the grid as if nothing happened.
+        showError('That folder is not here any more, so here is everything else.');
+      }
+    }
+
     // If the folder we were inside has gone, fall back to the grid.
-    if (keepOpen && openFolderId && current()) {
+    if (fromLink) {
+      openFolder(fromLink);
+    } else if (keepOpen && openFolderId && current()) {
       openFolder(openFolderId);
     } else {
       openGrid();
@@ -466,7 +508,7 @@ const ACCEPT = '.pdf,.jpg,.jpeg,.png,.gif,.webp,.docx,.doc,.pptx,.ppt,.xlsx,.xls
   async function boot() {
     const me = await (await fetch('/api/community/me')).json();
     if (!me.signedIn) {
-      window.location.href = '/collective/login/';
+      window.location.href = loginUrlFor(window.location.pathname + window.location.search);
       return;
     }
     if (me.lapsed) {
@@ -489,6 +531,12 @@ const ACCEPT = '.pdf,.jpg,.jpeg,.png,.gif,.webp,.docx,.doc,.pptx,.ppt,.xlsx,.xls
     });
 
     $('file-input').addEventListener('change', handleFile);
+
+    window.addEventListener('popstate', () => {
+      const id = folderInUrl();
+      if (id && folders.some((f: any) => f.id === id)) openFolder(id);
+      else openGrid();
+    });
 
     loadFolders(false);
   }

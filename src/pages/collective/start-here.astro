@@ -59,10 +59,11 @@ import PortalNav from '../../components/collective/PortalNav.astro';
 </PageLayout>
 
 <script>
+  import { loginUrlFor } from '../../lib/collective-next.js';
   async function boot() {
     const me = await (await fetch('/api/community/me')).json();
     if (!me.signedIn) {
-      window.location.href = '/collective/login/';
+      window.location.href = loginUrlFor(window.location.pathname + window.location.search);
       return;
     }
     if (me.lapsed) {
