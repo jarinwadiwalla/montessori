@@ -20,17 +20,26 @@ const ROOT = path.resolve(__dirname, "..");
 const OUT = path.join(ROOT, "public", "downloads", "family-guidelines-todays-digital-world.pdf");
 const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 
-// Site palette, from src/styles/global.css
-const PURPLE = "#3f265b";
-const PURPLE_LIGHT = "#5a3d7a";
-const LAVENDER = "#e8dcf7";
-const CREAM = "#f1e8e0";
+// Site palette, from src/styles/global.css.
+//
+// Clay since 2026-12-13. This used to be dark purple and lavender; the brand
+// moved and this handout, which families download from /resources/, was the
+// last public-facing document still carrying the old colours.
+//
+// CLAY_DEEP rather than the clay itself for links and the eyebrow: plain clay
+// (#d0905b) is only about 2.5:1 on this background, which is too faint to read
+// as small text. #96552b is the same hue carried darker and clears 5.4:1.
+const CHOCOLATE = "#3E312A";   // --color-earth-dark, headings
+const CLAY_DEEP = "#96552b";   // --color-clay-deep, links and the eyebrow
+const TINT = "#f0dfcf";        // filled panels
+const RULE = "#e4d3c2";        // hairlines
+const CREAM = "#f6efe8";       // --color-cream, the footer card
 const TEXT = "#4A3F35";
 const TEXT_LIGHT = "#7D6B5D";
 
 const logo =
   "data:image/png;base64," +
-  fs.readFileSync(path.join(ROOT, "public", "images", "logo-dark-purple.png")).toString("base64");
+  fs.readFileSync(path.join(ROOT, "public", "images", "logo-chocolate.png")).toString("base64");
 
 // ---------------------------------------------------------------------------
 // Content
@@ -188,7 +197,7 @@ const html = `<!DOCTYPE html>
     color: ${TEXT};
   }
 
-  a { color: ${PURPLE_LIGHT}; text-decoration: underline; }
+  a { color: ${CLAY_DEEP}; text-decoration: underline; }
 
   p { margin: 0 0 0.6em; }
   p:last-child { margin-bottom: 0; }
@@ -201,7 +210,7 @@ const html = `<!DOCTYPE html>
     font-size: 8pt;
     letter-spacing: 0.22em;
     text-transform: uppercase;
-    color: ${PURPLE_LIGHT};
+    color: ${CLAY_DEEP};
     margin-bottom: 14px;
   }
 
@@ -210,16 +219,16 @@ const html = `<!DOCTYPE html>
     font-weight: normal;
     font-size: 25pt;
     line-height: 1.22;
-    color: ${PURPLE};
+    color: ${CHOCOLATE};
     text-align: center;
     margin: 0 0 18px;
   }
 
-  .rule { border: 0; border-top: 1px solid ${LAVENDER}; margin: 0 0 20px; }
+  .rule { border: 0; border-top: 1px solid ${RULE}; margin: 0 0 20px; }
 
   /* --- opening --- */
   .lede {
-    background: ${LAVENDER};
+    background: ${TINT};
     border-radius: 5px;
     padding: 16px 20px;
     margin-bottom: 16px;
@@ -238,7 +247,7 @@ const html = `<!DOCTYPE html>
     font-family: Georgia, 'Times New Roman', serif;
     font-weight: normal;
     font-size: 17pt;
-    color: ${PURPLE};
+    color: ${CHOCOLATE};
     text-align: center;
     margin: 0 0 4px;
   }
@@ -265,7 +274,7 @@ const html = `<!DOCTYPE html>
     width: 23px;
     height: 23px;
     border-radius: 50%;
-    background: ${PURPLE};
+    background: ${CHOCOLATE};
     color: #fff;
     font-size: 9.5pt;
     line-height: 23px;
@@ -276,7 +285,7 @@ const html = `<!DOCTYPE html>
   .item h3 {
     font-size: 11pt;
     font-weight: 600;
-    color: ${PURPLE};
+    color: ${CHOCOLATE};
     margin: 0 0 3px;
   }
 
@@ -286,7 +295,7 @@ const html = `<!DOCTYPE html>
   .sources {
     margin-top: 22px;
     padding-top: 14px;
-    border-top: 1px solid ${LAVENDER};
+    border-top: 1px solid ${RULE};
     page-break-inside: avoid;
     break-inside: avoid;
   }
@@ -295,7 +304,7 @@ const html = `<!DOCTYPE html>
     font-family: Georgia, 'Times New Roman', serif;
     font-weight: normal;
     font-size: 12pt;
-    color: ${PURPLE};
+    color: ${CHOCOLATE};
     margin: 0 0 8px;
   }
 
@@ -321,7 +330,7 @@ const html = `<!DOCTYPE html>
 
   .footer img { width: 26px; display: block; margin: 0 auto 8px; }
   .footer p { font-size: 9.5pt; margin-bottom: 4px; }
-  .footer strong { color: ${PURPLE}; }
+  .footer strong { color: ${CHOCOLATE}; }
 </style>
 </head>
 <body>

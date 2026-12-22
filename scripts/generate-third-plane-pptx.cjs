@@ -7,17 +7,24 @@ const ROOT = path.resolve(__dirname, "..");
 // ---------------------------------------------------------------------------
 // Colors (hex without #)
 // ---------------------------------------------------------------------------
-const PURPLE = "3f265b";
-const GOLD = "C4A94D";
-const LAVENDER = "e4d2f8";
-const CREAM = "FAF7F2";
-const EARTH = "5C4A3A";
-const LIGHT_LAVENDER = "f3ebfc";
+// Clay since 2026-12-13, when the brand moved off dark purple and gold.
+// Same values as generate-third-plane-pdf.cjs, minus the "#" that pptxgenjs
+// does not take.
+//
+// CLAY is for bars, rules and fills only. As small type on cream it is about
+// 2.5:1, too faint to read, so type that used to be gold takes CLAY_DEEP.
+const CHOCOLATE = "3E312A";   // --color-earth-dark, headings
+const CLAY = "d0905b";        // --color-terracotta, bars and rules
+const CLAY_DEEP = "96552b";   // --color-clay-deep, small type that was gold
+const RULE = "e4d3c2";        // hairlines and table borders
+const CREAM = "FAF7F2";       // slide background, unchanged
+const EARTH = "5C4A3A";       // --color-earth, body text, unchanged
+const TINT = "f0dfcf";        // filled panels
 
 // ---------------------------------------------------------------------------
 // Logo
 // ---------------------------------------------------------------------------
-const logoPath = path.join(ROOT, "logo gold.png");
+const logoPath = path.join(ROOT, "public/images/logo-terracotta.png");
 const logoBase64 = fs.readFileSync(logoPath).toString("base64");
 const logoDataUri = `image/png;base64,${logoBase64}`;
 
@@ -36,13 +43,13 @@ const MARGIN_LEFT = 0.8;
 const MARGIN_RIGHT = 0.8;
 const CONTENT_W = 13.33 - MARGIN_LEFT - MARGIN_RIGHT;
 
-function addGoldLine(slide, y) {
+function addClayLine(slide, y) {
   slide.addShape(pptx.ShapeType.line, {
     x: MARGIN_LEFT,
     y,
     w: CONTENT_W,
     h: 0,
-    line: { color: GOLD, width: 1.5 },
+    line: { color: CLAY, width: 1.5 },
   });
 }
 
@@ -54,7 +61,7 @@ function addSectionHeader(slide, text, y) {
     h: 0.55,
     fontSize: 24,
     fontFace: "Lora",
-    color: PURPLE,
+    color: CHOCOLATE,
     bold: true,
   });
 }
@@ -67,7 +74,7 @@ function addSubHeader(slide, text, y) {
     h: 0.35,
     fontSize: 15,
     fontFace: "Lora",
-    color: PURPLE,
+    color: CHOCOLATE,
     bold: true,
   });
 }
@@ -89,13 +96,13 @@ function addBody(slide, text, y, opts = {}) {
 
 function addQuoteBox(slide, quote, attribution, y) {
   const boxH = attribution ? 1.2 : 0.9;
-  // Left gold bar
+  // Left clay bar
   slide.addShape(pptx.ShapeType.rect, {
     x: MARGIN_LEFT,
     y,
     w: 0.06,
     h: boxH,
-    fill: { color: GOLD },
+    fill: { color: CLAY },
   });
   // Background
   slide.addShape(pptx.ShapeType.rect, {
@@ -103,7 +110,7 @@ function addQuoteBox(slide, quote, attribution, y) {
     y,
     w: CONTENT_W - 0.06,
     h: boxH,
-    fill: { color: LIGHT_LAVENDER },
+    fill: { color: TINT },
   });
   // Quote text
   slide.addText(`"${quote}"`, {
@@ -114,7 +121,7 @@ function addQuoteBox(slide, quote, attribution, y) {
     fontSize: 12,
     fontFace: "Lora",
     italic: true,
-    color: PURPLE,
+    color: CHOCOLATE,
     align: "center",
     valign: "middle",
   });
@@ -126,19 +133,19 @@ function addQuoteBox(slide, quote, attribution, y) {
       h: 0.25,
       fontSize: 10,
       fontFace: "Inter",
-      color: GOLD,
+      color: CLAY_DEEP,
       align: "center",
     });
   }
 }
 
-function addLavenderBox(slide, title, body, x, y, w, h) {
+function addTintBox(slide, title, body, x, y, w, h) {
   slide.addShape(pptx.ShapeType.rect, {
     x,
     y,
     w,
     h,
-    fill: { color: LIGHT_LAVENDER },
+    fill: { color: TINT },
     rectRadius: 0.05,
   });
   slide.addText(title, {
@@ -148,7 +155,7 @@ function addLavenderBox(slide, title, body, x, y, w, h) {
     h: 0.3,
     fontSize: 13,
     fontFace: "Lora",
-    color: PURPLE,
+    color: CHOCOLATE,
     bold: true,
     valign: "top",
   });
@@ -183,7 +190,7 @@ function addTableRow(slide, label, body, y, fillColor) {
     h: 0.6,
     fontSize: 11,
     fontFace: "Lora",
-    color: PURPLE,
+    color: CHOCOLATE,
     valign: "middle",
   });
   slide.addText(body, {
@@ -211,7 +218,7 @@ function newSlide() {
     h: 0.3,
     fontSize: 8,
     fontFace: "Inter",
-    color: GOLD,
+    color: CLAY_DEEP,
   });
   return slide;
 }
@@ -236,7 +243,7 @@ slide1.addText("Montessori for\nAdolescents 101", {
   h: 1.2,
   fontSize: 36,
   fontFace: "Lora",
-  color: PURPLE,
+  color: CHOCOLATE,
   align: "center",
   lineSpacingMultiple: 1.2,
 });
@@ -253,7 +260,7 @@ slide1.addText("Overview of the characteristics, needs,\nand prepared environmen
   lineSpacingMultiple: 1.3,
 });
 
-addGoldLine(slide1, 5.15);
+addClayLine(slide1, 5.15);
 
 addQuoteBox(
   slide1,
@@ -269,7 +276,7 @@ slide1.addText("montessoriforadolescents.com", {
   h: 0.4,
   fontSize: 14,
   fontFace: "Inter",
-  color: GOLD,
+  color: CLAY_DEEP,
   align: "center",
 });
 
@@ -279,7 +286,7 @@ slide1.addText("montessoriforadolescents.com", {
 const slide2 = newSlide();
 
 addSectionHeader(slide2, "The Four Planes of Development", 0.4);
-addGoldLine(slide2, 0.9);
+addClayLine(slide2, 0.9);
 
 addBody(
   slide2,
@@ -293,10 +300,10 @@ const colW = CONTENT_W / 2 - 0.05;
 const gridX1 = MARGIN_LEFT;
 const gridX2 = MARGIN_LEFT + colW + 0.1;
 
-addLavenderBox(slide2, "First Plane (0–6)", "The absorbent mind. Sensorial exploration. Creation of the individual self. Dramatic physical growth.", gridX1, 1.65, colW, 0.8);
-addLavenderBox(slide2, "Second Plane (6–12)", "The reasoning mind. Intellectual exploration. Moral development. Period of calm, stable growth.", gridX2, 1.65, colW, 0.8);
-addLavenderBox(slide2, "Third Plane (12–18)", "Social rebirth. Creation of the social self. Physical transformation. Emotional intensity.", gridX1, 2.55, colW, 0.8);
-addLavenderBox(slide2, "Fourth Plane (18–24)", "Maturity. Spiritual and moral independence. Specialization and contribution to society.", gridX2, 2.55, colW, 0.8);
+addTintBox(slide2, "First Plane (0–6)", "The absorbent mind. Sensorial exploration. Creation of the individual self. Dramatic physical growth.", gridX1, 1.65, colW, 0.8);
+addTintBox(slide2, "Second Plane (6–12)", "The reasoning mind. Intellectual exploration. Moral development. Period of calm, stable growth.", gridX2, 1.65, colW, 0.8);
+addTintBox(slide2, "Third Plane (12–18)", "Social rebirth. Creation of the social self. Physical transformation. Emotional intensity.", gridX1, 2.55, colW, 0.8);
+addTintBox(slide2, "Fourth Plane (18–24)", "Maturity. Spiritual and moral independence. Specialization and contribution to society.", gridX2, 2.55, colW, 0.8);
 
 addSubHeader(slide2, "The Third Plane: A Period of Social Rebirth", 3.55);
 
@@ -339,7 +346,7 @@ addQuoteBox(
 const slide3 = newSlide();
 
 addSectionHeader(slide3, "Physical Characteristics", 0.4);
-addGoldLine(slide3, 0.9);
+addClayLine(slide3, 0.9);
 
 addBody(
   slide3,
@@ -358,7 +365,7 @@ function addPhaseBox(slide, title, body, x) {
     y: phaseY,
     w: phaseW,
     h: 0.35,
-    fill: { color: LIGHT_LAVENDER },
+    fill: { color: TINT },
   });
   slide.addText(title, {
     x,
@@ -367,7 +374,7 @@ function addPhaseBox(slide, title, body, x) {
     h: 0.35,
     fontSize: 12,
     fontFace: "Lora",
-    color: PURPLE,
+    color: CHOCOLATE,
     align: "center",
     valign: "middle",
     bold: true,
@@ -402,7 +409,7 @@ const needs = [
 
 needs.forEach(([label, body], i) => {
   const rowY = needsY + i * needH;
-  const fill = i % 2 === 0 ? LIGHT_LAVENDER : null;
+  const fill = i % 2 === 0 ? TINT : null;
 
   // Label background
   slide3.addShape(pptx.ShapeType.rect, {
@@ -410,7 +417,7 @@ needs.forEach(([label, body], i) => {
     y: rowY,
     w: 2.2,
     h: needH,
-    fill: { color: LIGHT_LAVENDER },
+    fill: { color: TINT },
   });
   slide3.addText(label, {
     x: MARGIN_LEFT + 0.15,
@@ -419,7 +426,7 @@ needs.forEach(([label, body], i) => {
     h: needH,
     fontSize: 12,
     fontFace: "Lora",
-    color: PURPLE,
+    color: CHOCOLATE,
     valign: "middle",
   });
   // Divider line
@@ -428,7 +435,7 @@ needs.forEach(([label, body], i) => {
     y: rowY + needH,
     w: CONTENT_W,
     h: 0,
-    line: { color: LAVENDER, width: 0.5 },
+    line: { color: RULE, width: 0.5 },
   });
   slide3.addText(body, {
     x: MARGIN_LEFT + 2.4,
@@ -449,7 +456,7 @@ needs.forEach(([label, body], i) => {
 const slide4 = newSlide();
 
 addSectionHeader(slide4, "Psychological Characteristics", 0.4);
-addGoldLine(slide4, 0.9);
+addClayLine(slide4, 0.9);
 
 addBody(
   slide4,
@@ -490,7 +497,7 @@ addBody(
 addSubHeader(slide4, "Core Sensitivities", 4.0);
 
 const sensW = CONTENT_W / 2 - 0.05;
-addLavenderBox(
+addTintBox(
   slide4,
   "Personal Dignity",
   "The adolescent is acutely sensitive to how they are perceived and treated. Criticism and being treated as a child wound deeply. They need to be respected as emerging adults—their opinions heard and their competence acknowledged.",
@@ -499,7 +506,7 @@ addLavenderBox(
   sensW,
   1.15
 );
-addLavenderBox(
+addTintBox(
   slide4,
   "Justice",
   "Adolescents develop a powerful sense of right and wrong. They are deeply concerned with fairness—both for themselves and for others. This extends to social justice, environmental concerns, and moral questions about society.",
@@ -524,7 +531,7 @@ addBody(
 const slide5 = newSlide();
 
 addSectionHeader(slide5, "Social Characteristics", 0.4);
-addGoldLine(slide5, 0.9);
+addClayLine(slide5, 0.9);
 
 addBody(
   slide5,
@@ -552,7 +559,7 @@ const socialNeeds = [
 
 socialNeeds.forEach(([title, body], i) => {
   const rowY = 2.65 + i * 0.85;
-  const fill = i % 2 === 0 ? LIGHT_LAVENDER : null;
+  const fill = i % 2 === 0 ? TINT : null;
   if (fill) {
     slide5.addShape(pptx.ShapeType.rect, {
       x: MARGIN_LEFT,
@@ -569,7 +576,7 @@ socialNeeds.forEach(([title, body], i) => {
     h: 0.25,
     fontSize: 12,
     fontFace: "Lora",
-    color: PURPLE,
+    color: CHOCOLATE,
     bold: true,
   });
   slide5.addText(body, {
@@ -589,7 +596,7 @@ socialNeeds.forEach(([title, body], i) => {
     y: rowY + 0.8,
     w: CONTENT_W,
     h: 0,
-    line: { color: LAVENDER, width: 0.5 },
+    line: { color: RULE, width: 0.5 },
   });
 });
 
@@ -615,7 +622,7 @@ addBody(
 const slide6 = newSlide();
 
 addSectionHeader(slide6, "What Adolescents Need", 0.4);
-addGoldLine(slide6, 0.9);
+addClayLine(slide6, 0.9);
 
 addBody(
   slide6,
@@ -638,7 +645,7 @@ function addQuadrant(slide, title, body, x, y) {
     y,
     w: qW,
     h: qH,
-    fill: { color: LIGHT_LAVENDER },
+    fill: { color: TINT },
     rectRadius: 0.05,
   });
   slide.addText(title, {
@@ -648,7 +655,7 @@ function addQuadrant(slide, title, body, x, y) {
     h: 0.3,
     fontSize: 14,
     fontFace: "Lora",
-    color: PURPLE,
+    color: CHOCOLATE,
     bold: true,
     align: "center",
   });
@@ -680,7 +687,7 @@ addBody(
   { h: 0.7 }
 );
 
-addGoldLine(slide6, 5.05);
+addClayLine(slide6, 5.05);
 
 slide6.addText("Learn More", {
   x: 2,
@@ -689,7 +696,7 @@ slide6.addText("Learn More", {
   h: 0.35,
   fontSize: 16,
   fontFace: "Lora",
-  color: PURPLE,
+  color: CHOCOLATE,
   align: "center",
 });
 
@@ -726,10 +733,13 @@ slide6.addText("Content sourced from AMI Diploma 12–18 Theory & Methodology Al
 // ---------------------------------------------------------------------------
 // Save
 // ---------------------------------------------------------------------------
-const outputDir = path.join(ROOT, "public", "downloads");
+// Not public/downloads. The deck is the editable twin of the 101 PDF and has
+// never been published; writing it into the served folder only risked it
+// going live by accident. It lands with Jarin's own files instead.
+const outputDir = path.join(ROOT, "My Files", "Third Plane 101");
 fs.mkdirSync(outputDir, { recursive: true });
 
-const outputPath = path.join(outputDir, "third-plane-worksheet.pptx");
+const outputPath = path.join(outputDir, "Montessori for Adolescents 101.pptx");
 pptx.writeFile({ fileName: outputPath }).then(() => {
   console.log(`PPTX generated: ${outputPath}`);
 });

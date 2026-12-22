@@ -7,12 +7,18 @@ const ROOT = path.resolve(__dirname, "..");
 // ---------------------------------------------------------------------------
 // Colors
 // ---------------------------------------------------------------------------
-const PURPLE = "#3f265b";
-const GOLD = "#C4A94D";
-const LAVENDER = "#e4d2f8";
-const CREAM = "#FAF7F2";
-const EARTH = "#5C4A3A";
-const LIGHT_LAVENDER = "#f3ebfc";
+// Clay since 2026-12-13, when the brand moved off dark purple and gold.
+//
+// CLAY is for rules, bars and fills only. At 2.5:1 on this cream it is far
+// too faint to read as small text, so anywhere the gold used to be type the
+// colour is CLAY_DEEP instead: same hue carried darker, about 5.4:1.
+const CHOCOLATE = "#3E312A";   // --color-earth-dark, headings and the ribbon
+const CLAY = "#d0905b";        // --color-terracotta, rules and bars
+const CLAY_DEEP = "#96552b";   // --color-clay-deep, small type that was gold
+const RULE = "#e4d3c2";        // hairlines
+const CREAM = "#FAF7F2";       // page background, unchanged
+const EARTH = "#5C4A3A";       // --color-earth, body text, unchanged
+const TINT = "#f0dfcf";        // filled panels
 
 // ---------------------------------------------------------------------------
 // Fonts (TTF files in scripts/fonts/)
@@ -33,9 +39,9 @@ const fonts = {
 };
 
 // ---------------------------------------------------------------------------
-// Logo — base64-encoded PNG
+// Logo, base64-encoded PNG
 // ---------------------------------------------------------------------------
-const logoPath = path.join(ROOT, "logo gold.png");
+const logoPath = path.join(ROOT, "public/images/logo-terracotta.png");
 const logoBase64 = fs.readFileSync(logoPath).toString("base64");
 const logoDataUri = `data:image/png;base64,${logoBase64}`;
 
@@ -43,7 +49,7 @@ const logoDataUri = `data:image/png;base64,${logoBase64}`;
 // Helpers
 // ---------------------------------------------------------------------------
 
-function goldDivider() {
+function clayDivider() {
   return {
     canvas: [
       {
@@ -53,7 +59,7 @@ function goldDivider() {
         x2: 460,
         y2: 0,
         lineWidth: 1.5,
-        lineColor: GOLD,
+        lineColor: CLAY,
       },
     ],
     margin: [0, 12, 0, 12],
@@ -106,7 +112,7 @@ function quoteBox(text, attribution) {
                 font: "Lora",
                 italics: true,
                 fontSize: 11,
-                color: PURPLE,
+                color: CHOCOLATE,
                 alignment: "center",
                 margin: [10, 8, 10, attribution ? 4 : 8],
               },
@@ -116,14 +122,14 @@ function quoteBox(text, attribution) {
                       text: `— ${attribution}`,
                       font: "Inter",
                       fontSize: 9,
-                      color: GOLD,
+                      color: CLAY_DEEP,
                       alignment: "center",
                       margin: [10, 0, 10, 8],
                     },
                   ]
                 : []),
             ],
-            fillColor: LIGHT_LAVENDER,
+            fillColor: TINT,
           },
         ],
       ],
@@ -131,7 +137,7 @@ function quoteBox(text, attribution) {
     layout: {
       hLineWidth: () => 0,
       vLineWidth: (i) => (i === 0 ? 3 : 0),
-      vLineColor: () => GOLD,
+      vLineColor: () => CLAY,
       paddingLeft: () => 0,
       paddingRight: () => 0,
       paddingTop: () => 0,
@@ -148,7 +154,7 @@ function pageFooter(currentPage, pageCount) {
         text: "montessoriforadolescents.com",
         font: "Inter",
         fontSize: 8,
-        color: GOLD,
+        color: CLAY_DEEP,
         alignment: "left",
       },
       {
@@ -194,6 +200,11 @@ const docDefinition = {
     ];
     if (currentPage === 1) {
       items.push({
+        // Pinned, not flowed. Without absolutePosition pdfmake stacks this
+        // canvas underneath the full-page background rect above it, which
+        // puts the ribbon 792pt down and off the page. It had been invisible
+        // since it was added, in both the old purple and this clay version.
+        absolutePosition: { x: 0, y: 0 },
         canvas: [
           {
             type: "rect",
@@ -201,9 +212,9 @@ const docDefinition = {
             y: 0,
             w: 612,
             h: 50,
-            color: PURPLE,
+            color: CHOCOLATE,
           },
-          // Gold accent line at bottom of ribbon
+          // Clay accent line at bottom of ribbon
           {
             type: "line",
             x1: 0,
@@ -211,7 +222,7 @@ const docDefinition = {
             x2: 612,
             y2: 50,
             lineWidth: 2.5,
-            lineColor: GOLD,
+            lineColor: CLAY,
           },
         ],
       });
@@ -232,7 +243,7 @@ const docDefinition = {
     coverTitle: {
       font: "Lora",
       fontSize: 28,
-      color: PURPLE,
+      color: CHOCOLATE,
       alignment: "center",
       lineHeight: 1.3,
     },
@@ -246,13 +257,13 @@ const docDefinition = {
     sectionHeader: {
       font: "Lora",
       fontSize: 20,
-      color: PURPLE,
+      color: CHOCOLATE,
       lineHeight: 1.2,
     },
     subHeader: {
       font: "Lora",
       fontSize: 13,
-      color: PURPLE,
+      color: CHOCOLATE,
       lineHeight: 1.2,
     },
     body: {
@@ -284,7 +295,7 @@ const docDefinition = {
       style: "coverSubtitle",
     },
     { text: "", margin: [0, 16, 0, 0] },
-    goldDivider(),
+    clayDivider(),
     { text: "", margin: [0, 6, 0, 0] },
     quoteBox(
       "The passage to the third period is also a passage to a development which is not natural, but social. … The human personality should be prepared for the unforeseen—not only for the immediate environment, but for the whole of the social world.",
@@ -295,7 +306,7 @@ const docDefinition = {
       text: "montessoriforadolescents.com",
       font: "Inter",
       fontSize: 11,
-      color: GOLD,
+      color: CLAY_DEEP,
       alignment: "center",
     },
 
@@ -303,7 +314,7 @@ const docDefinition = {
     // PAGE 2 — INTRODUCTION
     // ===================================================================
     sectionHeader("The Four Planes of Development", { pageBreak: true }),
-    goldDivider(),
+    clayDivider(),
 
     bodyText(
       "Maria Montessori observed that human development from birth to maturity (age 24) unfolds across four distinct planes, each lasting approximately six years. Each plane has its own unique characteristics, sensitivities, and developmental needs."
@@ -318,16 +329,16 @@ const docDefinition = {
               text: "First Plane (0–6)",
               font: "Lora",
               fontSize: 11,
-              color: PURPLE,
-              fillColor: LIGHT_LAVENDER,
+              color: CHOCOLATE,
+              fillColor: TINT,
               margin: [8, 6, 8, 6],
             },
             {
               text: "Second Plane (6–12)",
               font: "Lora",
               fontSize: 11,
-              color: PURPLE,
-              fillColor: LIGHT_LAVENDER,
+              color: CHOCOLATE,
+              fillColor: TINT,
               margin: [8, 6, 8, 6],
             },
           ],
@@ -348,16 +359,16 @@ const docDefinition = {
               text: "Third Plane (12–18)",
               font: "Lora",
               fontSize: 11,
-              color: PURPLE,
-              fillColor: LIGHT_LAVENDER,
+              color: CHOCOLATE,
+              fillColor: TINT,
               margin: [8, 6, 8, 6],
             },
             {
               text: "Fourth Plane (18–24)",
               font: "Lora",
               fontSize: 11,
-              color: PURPLE,
-              fillColor: LIGHT_LAVENDER,
+              color: CHOCOLATE,
+              fillColor: TINT,
               margin: [8, 6, 8, 6],
             },
           ],
@@ -378,8 +389,8 @@ const docDefinition = {
       layout: {
         hLineWidth: () => 0.5,
         vLineWidth: () => 0.5,
-        hLineColor: () => LAVENDER,
-        vLineColor: () => LAVENDER,
+        hLineColor: () => RULE,
+        vLineColor: () => RULE,
       },
       margin: [0, 8, 0, 12],
     },
@@ -411,7 +422,7 @@ const docDefinition = {
     // PAGE 3 — PHYSICAL CHARACTERISTICS
     // ===================================================================
     sectionHeader("Physical Characteristics", { pageBreak: true }),
-    goldDivider(),
+    clayDivider(),
 
     bodyText(
       "The adolescent's body undergoes profound changes during the Third Plane. Montessori identified three sub-phases within this period, each with distinct physical characteristics:"
@@ -426,8 +437,8 @@ const docDefinition = {
               text: "Preparation\n(Ages 12–14)",
               font: "Lora",
               fontSize: 11,
-              color: PURPLE,
-              fillColor: LIGHT_LAVENDER,
+              color: CHOCOLATE,
+              fillColor: TINT,
               margin: [8, 6, 8, 6],
               alignment: "center",
             },
@@ -435,8 +446,8 @@ const docDefinition = {
               text: "Blooming\n(Ages 14–16)",
               font: "Lora",
               fontSize: 11,
-              color: PURPLE,
-              fillColor: LIGHT_LAVENDER,
+              color: CHOCOLATE,
+              fillColor: TINT,
               margin: [8, 6, 8, 6],
               alignment: "center",
             },
@@ -444,8 +455,8 @@ const docDefinition = {
               text: "Perfection\n(Ages 16–18)",
               font: "Lora",
               fontSize: 11,
-              color: PURPLE,
-              fillColor: LIGHT_LAVENDER,
+              color: CHOCOLATE,
+              fillColor: TINT,
               margin: [8, 6, 8, 6],
               alignment: "center",
             },
@@ -472,8 +483,8 @@ const docDefinition = {
       layout: {
         hLineWidth: () => 0.5,
         vLineWidth: () => 0.5,
-        hLineColor: () => LAVENDER,
-        vLineColor: () => LAVENDER,
+        hLineColor: () => RULE,
+        vLineColor: () => RULE,
       },
       margin: [0, 8, 0, 12],
     },
@@ -489,8 +500,8 @@ const docDefinition = {
               text: "Fatigue",
               font: "Lora",
               fontSize: 10,
-              color: PURPLE,
-              fillColor: LIGHT_LAVENDER,
+              color: CHOCOLATE,
+              fillColor: TINT,
               margin: [8, 6, 8, 6],
             },
             {
@@ -504,8 +515,8 @@ const docDefinition = {
               text: "Nutrition",
               font: "Lora",
               fontSize: 10,
-              color: PURPLE,
-              fillColor: LIGHT_LAVENDER,
+              color: CHOCOLATE,
+              fillColor: TINT,
               margin: [8, 6, 8, 6],
             },
             {
@@ -519,8 +530,8 @@ const docDefinition = {
               text: "Exercise",
               font: "Lora",
               fontSize: 10,
-              color: PURPLE,
-              fillColor: LIGHT_LAVENDER,
+              color: CHOCOLATE,
+              fillColor: TINT,
               margin: [8, 6, 8, 6],
             },
             {
@@ -534,8 +545,8 @@ const docDefinition = {
               text: "Illness",
               font: "Lora",
               fontSize: 10,
-              color: PURPLE,
-              fillColor: LIGHT_LAVENDER,
+              color: CHOCOLATE,
+              fillColor: TINT,
               margin: [8, 6, 8, 6],
             },
             {
@@ -549,8 +560,8 @@ const docDefinition = {
       layout: {
         hLineWidth: () => 0.5,
         vLineWidth: () => 0.5,
-        hLineColor: () => LAVENDER,
-        vLineColor: () => LAVENDER,
+        hLineColor: () => RULE,
+        vLineColor: () => RULE,
       },
       margin: [0, 4, 0, 12],
     },
@@ -559,7 +570,7 @@ const docDefinition = {
     // PAGE 4 — PSYCHOLOGICAL CHARACTERISTICS
     // ===================================================================
     sectionHeader("Psychological Characteristics", { pageBreak: true }),
-    goldDivider(),
+    clayDivider(),
 
     bodyText(
       "The psychological landscape of the adolescent is complex and often misunderstood. The dramatic physical changes of this period have equally dramatic psychological effects. This is not a time of intellectual expansion—it is a time of inner construction."
@@ -593,7 +604,7 @@ const docDefinition = {
                   text: "Personal Dignity",
                   font: "Lora",
                   fontSize: 11,
-                  color: PURPLE,
+                  color: CHOCOLATE,
                   margin: [8, 6, 8, 4],
                 },
                 {
@@ -602,7 +613,7 @@ const docDefinition = {
                   margin: [8, 0, 8, 8],
                 },
               ],
-              fillColor: LIGHT_LAVENDER,
+              fillColor: TINT,
             },
             {
               stack: [
@@ -610,7 +621,7 @@ const docDefinition = {
                   text: "Justice",
                   font: "Lora",
                   fontSize: 11,
-                  color: PURPLE,
+                  color: CHOCOLATE,
                   margin: [8, 6, 8, 4],
                 },
                 {
@@ -619,7 +630,7 @@ const docDefinition = {
                   margin: [8, 0, 8, 8],
                 },
               ],
-              fillColor: LIGHT_LAVENDER,
+              fillColor: TINT,
             },
           ],
         ],
@@ -645,7 +656,7 @@ const docDefinition = {
     // PAGE 5 — SOCIAL CHARACTERISTICS
     // ===================================================================
     sectionHeader("Social Characteristics", { pageBreak: true }),
-    goldDivider(),
+    clayDivider(),
 
     bodyText(
       "The Third Plane is fundamentally a social period. Montessori described the adolescent as a \"newborn social being\"—someone who is leaving the shelter of the family and stepping into the wider world of society. This transition is as significant as the infant's entry into the physical world."
@@ -670,7 +681,7 @@ const docDefinition = {
                   text: "Social Belonging",
                   font: "Lora",
                   fontSize: 11,
-                  color: PURPLE,
+                  color: CHOCOLATE,
                   margin: [10, 8, 10, 2],
                 },
                 {
@@ -679,7 +690,7 @@ const docDefinition = {
                   margin: [10, 2, 10, 10],
                 },
               ],
-              fillColor: LIGHT_LAVENDER,
+              fillColor: TINT,
             },
           ],
           [
@@ -689,7 +700,7 @@ const docDefinition = {
                   text: "Moral Understanding",
                   font: "Lora",
                   fontSize: 11,
-                  color: PURPLE,
+                  color: CHOCOLATE,
                   margin: [10, 8, 10, 2],
                 },
                 {
@@ -707,7 +718,7 @@ const docDefinition = {
                   text: "Economic Independence",
                   font: "Lora",
                   fontSize: 11,
-                  color: PURPLE,
+                  color: CHOCOLATE,
                   margin: [10, 8, 10, 2],
                 },
                 {
@@ -716,7 +727,7 @@ const docDefinition = {
                   margin: [10, 2, 10, 10],
                 },
               ],
-              fillColor: LIGHT_LAVENDER,
+              fillColor: TINT,
             },
           ],
         ],
@@ -724,7 +735,7 @@ const docDefinition = {
       layout: {
         hLineWidth: () => 0.5,
         vLineWidth: () => 0,
-        hLineColor: () => LAVENDER,
+        hLineColor: () => RULE,
       },
       margin: [0, 4, 0, 12],
     },
@@ -743,7 +754,7 @@ const docDefinition = {
     // PAGE 6 — WHAT ADOLESCENTS NEED
     // ===================================================================
     sectionHeader("What Adolescents Need", { pageBreak: true }),
-    goldDivider(),
+    clayDivider(),
 
     bodyText(
       "Understanding the characteristics of the Third Plane leads us to a clear picture of what adolescents need in order to develop fully. Montessori's vision was not merely theoretical—she offered practical principles for supporting adolescent development."
@@ -760,7 +771,7 @@ const docDefinition = {
                   text: "Meaningful Work",
                   font: "Lora",
                   fontSize: 12,
-                  color: PURPLE,
+                  color: CHOCOLATE,
                   alignment: "center",
                   margin: [8, 10, 8, 4],
                 },
@@ -771,7 +782,7 @@ const docDefinition = {
                   margin: [8, 0, 8, 8],
                 },
               ],
-              fillColor: LIGHT_LAVENDER,
+              fillColor: TINT,
             },
             {
               stack: [
@@ -779,7 +790,7 @@ const docDefinition = {
                   text: "A Prepared Environment",
                   font: "Lora",
                   fontSize: 12,
-                  color: PURPLE,
+                  color: CHOCOLATE,
                   alignment: "center",
                   margin: [8, 10, 8, 4],
                 },
@@ -790,7 +801,7 @@ const docDefinition = {
                   margin: [8, 0, 8, 8],
                 },
               ],
-              fillColor: LIGHT_LAVENDER,
+              fillColor: TINT,
             },
           ],
           [
@@ -800,7 +811,7 @@ const docDefinition = {
                   text: "Social Experience",
                   font: "Lora",
                   fontSize: 12,
-                  color: PURPLE,
+                  color: CHOCOLATE,
                   alignment: "center",
                   margin: [8, 10, 8, 4],
                 },
@@ -811,7 +822,7 @@ const docDefinition = {
                   margin: [8, 0, 8, 8],
                 },
               ],
-              fillColor: LIGHT_LAVENDER,
+              fillColor: TINT,
             },
             {
               stack: [
@@ -819,7 +830,7 @@ const docDefinition = {
                   text: "Real Independence",
                   font: "Lora",
                   fontSize: 12,
-                  color: PURPLE,
+                  color: CHOCOLATE,
                   alignment: "center",
                   margin: [8, 10, 8, 4],
                 },
@@ -830,7 +841,7 @@ const docDefinition = {
                   margin: [8, 0, 8, 8],
                 },
               ],
-              fillColor: LIGHT_LAVENDER,
+              fillColor: TINT,
             },
           ],
         ],
@@ -851,14 +862,14 @@ const docDefinition = {
     ),
 
     { text: "", margin: [0, 4, 0, 0] },
-    goldDivider(),
+    clayDivider(),
     { text: "", margin: [0, 4, 0, 0] },
 
     {
       text: "Learn More",
       font: "Lora",
       fontSize: 14,
-      color: PURPLE,
+      color: CHOCOLATE,
       alignment: "center",
       margin: [0, 0, 0, 6],
     },
@@ -899,7 +910,15 @@ async function generate() {
   const outputDir = path.join(ROOT, "public", "downloads");
   fs.mkdirSync(outputDir, { recursive: true });
 
-  const outputPath = path.join(outputDir, "third-plane-worksheet.pdf");
+  // This is the live file. It is served at
+  // montessoriforadolescents.com/downloads/MontessoriforAdolescents101.pdf
+  // and nothing in the site links to it, so the only way in is a link Jarin
+  // has shared by hand. The name stays exactly as it is for that reason.
+  //
+  // The script used to write "third-plane-worksheet.pdf", which no longer
+  // matched anything published, so a run left the live purple copy in place
+  // and quietly produced a second file beside it.
+  const outputPath = path.join(outputDir, "MontessoriforAdolescents101.pdf");
   const writeStream = fs.createWriteStream(outputPath);
 
   pdfDoc.pipe(writeStream);
