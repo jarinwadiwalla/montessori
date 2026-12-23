@@ -8,7 +8,22 @@ import Navigation from './Navigation.astro';
       <img src="/images/logo-chocolate.png" alt="Montessori for Adolescents" class="logo-image" width="1063" height="1063" />
       <span class="logo-name">Montessori for Adolescents</span>
     </a>
-    <Navigation />
+    <div class="header-right">
+      <Navigation />
+      <a
+        href="https://www.instagram.com/montessoriforadolescents"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="header-ig"
+        aria-label="Montessori for Adolescents on Instagram"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="2" y="2" width="20" height="20" rx="5" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="12" cy="12" r="5" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="17.5" cy="6.5" r="1" fill="currentColor"/>
+        </svg>
+      </a>
+    </div>
     <button class="mobile-toggle" aria-label="Open menu" aria-expanded="false">
       <span class="hamburger"></span>
     </button>
@@ -32,6 +47,32 @@ import Navigation from './Navigation.astro';
     justify-content: space-between;
     gap: var(--space-xl);
     max-width: var(--max-width-wide);
+  }
+
+  /* The menu and the Instagram mark travel together on the right, so the
+     menu still hugs the edge the way it did before the icon arrived. */
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+
+  /* Outlined, in chocolate: the bar is clay, and only chocolate reads on it.
+     Same mark as the one in the footer. */
+  .header-ig {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    padding: var(--space-sm);
+    color: var(--color-earth-dark);
+    border-radius: var(--radius-sm);
+    transition: background-color var(--transition-fast);
+  }
+
+  .header-ig:hover {
+    color: var(--color-earth-dark);
+    background-color: rgba(62, 49, 42, 0.1);
   }
 
   .logo {
@@ -60,6 +101,8 @@ import Navigation from './Navigation.astro';
 
   @media (max-width: 768px) {
     .header-inner { gap: var(--space-sm); }
+    /* Beside the hamburger rather than adrift in the middle of the bar. */
+    .header-right { margin-left: auto; }
     .logo-image { height: 60px; }
     .logo-name { font-size: var(--text-base); margin-left: var(--space-xs); }
   }
