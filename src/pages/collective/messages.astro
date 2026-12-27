@@ -12,10 +12,9 @@ import PortalNav from '../../components/collective/PortalNav.astro';
     <p class="loading" id="loading">Loading…</p>
 
     <div id="main" hidden>
-      <PortalNav active="members" />
+      <PortalNav active="messages" />
 
       <header class="portal-page-head">
-        <p class="msg-crumb"><a href="/collective/members/">← Members</a></p>
         <h1>Messages</h1>
         <p>Private conversations between you and another member.</p>
       </header>
@@ -156,7 +155,10 @@ import PortalNav from '../../components/collective/PortalNav.astro';
       row.appendChild(body);
       row.appendChild(el('span', 'conv-time', timeAgo(c.last_message_at)));
 
-      row.addEventListener('click', () => openThread({ conversationId: c.id }));
+      row.addEventListener('click', async () => {
+        await openThread({ conversationId: c.id });
+        await loadConversations(); // opening it marked it read
+      });
       list.appendChild(row);
     }
 
@@ -717,16 +719,4 @@ import PortalNav from '../../components/collective/PortalNav.astro';
     .thread-back { display: block; }
     .thread-body { max-height: none; }
   }
-
-  .msg-crumb {
-    margin: 0 0 var(--space-xs);
-    font-size: var(--text-sm);
-  }
-
-  .msg-crumb a {
-    color: var(--color-text-light);
-    text-decoration: none;
-  }
-
-  .msg-crumb a:hover { color: var(--color-terracotta-dark); }
 </style>

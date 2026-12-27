@@ -17,6 +17,7 @@ interface Props {
     | 'blog'
     | 'gallery'
     | 'members'
+    | 'messages'
     | 'alerts';
 }
 const { active } = Astro.props;
@@ -46,12 +47,12 @@ const cls = (name: string) => (active === name ? 'is-active' : '');
     <a href="/collective/gallery/" class={cls('gallery')}>Gallery</a>
 
     <p class="side-heading">People</p>
-    <!-- Direct messages live inside Members rather than as a destination of
-         their own: the board is the point of this place, and a Messages tab
-         in the main nav quietly competes with it. The badge still rides here
-         so an unread message can't go unnoticed. -->
-    <a href="/collective/members/" class:list={['alerts-link', cls('members')]}>
-      Members<span class="alert-count" id="message-count" hidden></span>
+    <a href="/collective/members/" class={cls('members')}>Members</a>
+    <!-- Messages has its own link: members get an email about a new message
+         and need to find it here. It was once tucked inside Members, and
+         people looked in Notifications (mentions only) and found nothing. -->
+    <a href="/collective/messages/" class:list={['alerts-link', cls('messages')]}>
+      Messages<span class="alert-count" id="message-count" hidden></span>
     </a>
     <a href="/collective/alerts/" class:list={['alerts-link', cls('alerts')]}>
       Notifications<span class="alert-count" id="alert-count" hidden></span>

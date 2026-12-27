@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 ### Changed
+- **Messages has its own link in the Collective sidebar**, under People, with
+  the unread count beside it. It used to be reachable only from a button on
+  the Members page. Notifications (mentions only) now points to it too.
 - **Newsletter drafts save in place.** Save Draft names a draft the first
   time; after that the same draft is updated (no more copies), and every
   change auto-saves into it as you type. Opening a saved draft carries on

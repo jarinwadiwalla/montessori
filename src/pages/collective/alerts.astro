@@ -16,7 +16,10 @@ import PortalNav from '../../components/collective/PortalNav.astro';
 
       <header class="portal-page-head">
         <h1>Notifications</h1>
-        <p>When someone mentions you, it shows up here.</p>
+        <p>
+          When someone mentions you, it shows up here. Private messages are in
+          <a href="/collective/messages/">Messages</a><span id="unread-messages" hidden></span>.
+        </p>
       </header>
 
       <div class="alerts-tools">
@@ -83,6 +86,11 @@ import PortalNav from '../../components/collective/PortalNav.astro';
     if (me.member.avatar_url) {
       av.src = me.member.avatar_url;
       av.hidden = false;
+    }
+
+    if (me.unreadMessages > 0) {
+      $('unread-messages').textContent = ` (${me.unreadMessages} unread)`;
+      $('unread-messages').hidden = false;
     }
 
     $('signout-btn').addEventListener('click', async () => {
